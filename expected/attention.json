@@ -1,0 +1,62 @@
+[
+  {
+    "transaction_id": "T003",
+    "priority": "normal",
+    "reason": "STILL_OPEN"
+  },
+  {
+    "transaction_id": "T005",
+    "priority": "high",
+    "reason": "PAST_MATURITY"
+  },
+  {
+    "transaction_id": "T006",
+    "priority": "normal",
+    "reason": "STILL_OPEN"
+  },
+  {
+    "transaction_id": "T007",
+    "priority": "normal",
+    "reason": "NEEDS_REVIEW"
+  },
+  {
+    "transaction_id": "T009",
+    "priority": "high",
+    "reason": "MISSING_DATE"
+  },
+  {
+    "transaction_id": "T010",
+    "priority": "high",
+    "reason": "INVALID_DATE"
+  },
+  {
+    "transaction_id": "T011",
+    "priority": "high",
+    "reason": "MISSING_SALES"
+  },
+  {
+    "transaction_id": "T012",
+    "priority": "high",
+    "reason": "UNKNOWN_SALES"
+  },
+  {
+    "transaction_id": "T013",
+    "priority": "high",
+    "reason": "DUPLICATE_ID"
+  },
+  {
+    "transaction_id": "T015",
+    "priority": "high",
+    "reason": "NEEDS_REVIEW"
+  },
+  {
+    "transaction_id": "T016",
+    "priority": "high",
+    "reason": "NEEDS_REVIEW"
+  },
+  {
+    "transaction_id": "T019",
+    "priority": "high",
+    "reason": "INVALID_STATUS"
+  }
+]

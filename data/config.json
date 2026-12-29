@@ -4,5 +4,6 @@
   "window_days": 5,
   "simulated_delivery_failures": [
     "duc.vo@sales.example"
-  ]
+  ],
+  "urgent_days": 2
 }
