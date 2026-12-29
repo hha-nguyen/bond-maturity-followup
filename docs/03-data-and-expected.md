@@ -31,8 +31,13 @@ Reference date 2027-01-06 (Wednesday), Asia/Ho_Chi_Minh. Window: 0 to 5 calendar
 - repayment, renewal: PROPOSED_PLAN. Never "confirmed".
 - more_time, acknowledged: STILL_OPEN
 - unclear: NEEDS_REVIEW
-- NEEDS_REVIEW also applies when messages propose different plans for one transaction, or the sender is not the assigned sales person.
+- NEEDS_REVIEW also applies when messages propose different plans for one transaction, when a plan is followed by a later "needs more time", or when the sender is not the assigned sales person.
 - For a transaction with several messages: any NEEDS_REVIEW wins, then PROPOSED_PLAN, then STILL_OPEN.
+
+## Attention list for operations (D17)
+
+Everything without a clear proposed plan goes to a person: data issues, overdue, needs review, still open, no reply.
+Priority is high for data issues, overdue items, and anything maturing within 2 days. Otherwise normal.
 
 ## Reply sets
 

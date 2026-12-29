@@ -24,6 +24,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D14 | Score Quick on a held-out set, three runs, exact match, no LLM judge | Accepted |
 | D15 | Send Quick only IDs and message text, no customer names | Accepted |
 | D16 | Raise structured replies as a cheaper alternative to AI | Accepted |
+| D17 | Every edge case alerts a person, with two priority levels | Accepted |
 
 ## Details
 
@@ -126,3 +127,10 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Alternative: sales choose Repayment, Renewal or Need more time, with an optional note.
 - Why: it removes most ambiguity at the source. The brief asks for free text, so the demo handles free text.
 - Say it: "Before a pilot, I'd ask if sales could just pick an option. That may be cheaper than AI."
+
+### D17. Every edge case alerts a person
+- Raised by the candidate: edge cases should always alert a human.
+- Gap it fixed: "OK" or "couldn't reach her" stayed open, but nobody was told.
+- Rule: anything without a clear proposed plan is on the attention list. Data issues, overdue items and anything maturing within 2 days are high priority.
+- Cost: a longer list, so the two priorities keep urgent items visible. The 2-day limit is an assumption to confirm with the client.
+- Say it: "Nothing stays open silently."
