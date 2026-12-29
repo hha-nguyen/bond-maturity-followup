@@ -10,3 +10,4 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | 2026-12-29 | Quick trial setup (phone verification error, then Enterprise trial) | 21:20 | 21:51 | No |
 | 2026-12-29 | Synthetic data and expected results | 21:53 | 21:54 | Yes |
 | 2026-12-29 | Rules, reply checks, attention list, tests | 22:05 | 22:05 | Yes |
+| 2026-12-29 | Web page, approval, sending, access, Quick files, scoring, documents | 22:12 | 22:14 | Yes |

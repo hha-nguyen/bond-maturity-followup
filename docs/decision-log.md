@@ -25,6 +25,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D15 | Send Quick only IDs and message text, no customer names | Accepted |
 | D16 | Raise structured replies as a cheaper alternative to AI | Accepted |
 | D17 | Every edge case alerts a person, with two priority levels | Accepted |
+| D18 | Tie approval to the exact text and recipient | Proposed |
 
 ## Details
 
@@ -134,3 +135,9 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Rule: anything without a clear proposed plan is on the attention list. Data issues, overdue items and anything maturing within 2 days are high priority.
 - Cost: a longer list, so the two priorities keep urgent items visible. The 2-day limit is an assumption to confirm with the client.
 - Say it: "Nothing stays open silently."
+
+### D18. Approval is tied to the exact text and recipient
+- Options: approve the reminder as a whole, or approve one exact version.
+- Why: otherwise someone could approve one text and send another. If the text or the sales person changes, approval is lost.
+- Cost: a small correction needs a second approval.
+- Say it: "You approve what you saw, not whatever is there later."

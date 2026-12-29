@@ -1,0 +1,110 @@
+# Solution note
+
+## Situation
+
+Operations at a fictional securities company checks maturing bonds, sends reminders and reads sales replies by hand. Three questions are hard to answer: which transactions need attention, which reminders were sent, and which replies are still unclear.
+
+## Task
+
+Show a small working demo so the operations manager can decide on a pilot.
+
+In scope: the follow-up list with reasons, reminder approval and simulated sending, reply interpretation, access per sales person, traceability.
+Out of scope: real email, real login, second reminders, business-day calendars, interest, trading, production deployment.
+
+**Most important rule:** the system never turns uncertainty into a fact, and never sends without approval.
+
+## Action
+
+### Data flow
+
+```
+transactions.csv, sales.csv
+        |
+   [code] classify: included / excluded / overdue / data issue, with a reason
+        |
+   [code] reminder draft from a template
+        |
+   [person] approve or cancel  --cancel-->  nothing is sent
+        |
+   [code] simulated send: once only, result recorded
+        |
+   sales replies (simulated inbox)
+        |
+   ( manual copy: IDs and text only )
+        |
+   [Amazon Quick] label + exact quote for each reply
+        |
+   ( manual paste )
+        |
+   [code] check format, IDs, quote, sender, conflicts
+        |                                   |
+   proposed plan                 anything else: a person decides
+```
+
+Every action and every refused attempt goes to the audit log.
+
+### Who decides what
+
+| Decision | Owner |
+|---|---|
+| Is it due? Who may see it? Was it approved? Was it already sent? | Code |
+| What does this free text say? | Amazon Quick suggests, with a quote |
+| Is the suggestion usable? | Code checks, then a person if anything is off |
+| What does the customer really want? | A person. The system only shows a "proposed plan" |
+
+### Key technical decisions
+
+- **Quick reads replies, a template writes reminders.** AI is used where language is messy, code where the answer must be exact.
+- **Approval is tied to the exact text.** If the text or the recipient changes, approval is lost.
+- **Duplicates are blocked in the database.** One reminder per transaction and maturity date, one successful delivery per reminder. A failed delivery can be retried.
+- **Quick output is untrusted input.** An invented quote, unknown label, skipped message or wrong sender goes to a person. The import cannot approve or send.
+- **Access is filtered on the server.** Another person's transaction returns the same answer as one that does not exist.
+- **Nothing stays open silently.** Anything without a clear plan is on the attention list.
+
+Options and costs for each decision: `decision-log.md`.
+
+### From the brief, and assumed
+
+From the brief: five-day window, three customer wishes (repayment, renewal, more time), approval before sending, sales see only their own transactions, no duplicate reminders.
+
+| Assumption | If it is wrong |
+|---|---|
+| Five calendar days, today included | One setting changes, and so does the list around weekends |
+| Reference date 2027-01-06, Asia/Ho_Chi_Minh | Boundary cases move by one day |
+| Overdue items are shown separately | They may belong in the main list |
+| One sales person per transaction | The data model and access rule change |
+| One reminder per maturity date | A reminder number must join the duplicate key |
+| Two days or less is urgent | Priorities change |
+
+### Simulated or manual
+
+| Part | Status |
+|---|---|
+| Transactions, customers, sales staff, replies | Synthetic |
+| Login | Simulated: the user is picked from a list, there is no password |
+| Sending | Simulated: written to a local table |
+| Mailbox failure for one address | Simulated, first attempt only |
+| Moving data to and from Quick | Manual copy and paste |
+
+### An AWS alternative
+
+API Gateway and Lambda for the workflow, DynamoDB with conditional writes for duplicates, EventBridge for the daily run, SES for email, company SSO for login, and Bedrock with a fixed output format for replies.
+Better: automated, with IAM, logs and monitoring. Worse: more to build and operate. It fits after a pilot shows value.
+
+A cheaper alternative to AI: let sales pick repayment, renewal or needs more time, with an optional note. This should be tested with the client first.
+
+## Result
+
+- Code: see `../evidence/test-evidence.md`.
+- Quick: see `../evidence/quick-results.md`. If it says NOT RUN, there is no claim about Quick's quality.
+
+These results show that the workflow and controls behave as designed on synthetic examples. They do not show savings, accuracy on real replies, or production readiness.
+
+## Known limits
+
+- A valid quote can still be misread. Code catches invented evidence, not wrong understanding.
+- Sales may misreport what the customer said. The system cannot see that.
+- 24 test replies written by the same author as the labels is a small and friendly sample.
+- With a real mail provider, a crash between sending and recording could cause a duplicate. The provider needs an idempotency key.
+- If the source system leaves out a transaction, this tool cannot know. A pilot needs a daily count check against the source.
+- Quick's own sharing permissions are not tested. The reply file must stay with operations.
