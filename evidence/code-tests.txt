@@ -47,6 +47,6 @@ test_every_row_matches_expected (tests.test_rules.Transactions.test_every_row_ma
 test_impossible_date_is_reported (tests.test_rules.Transactions.test_impossible_date_is_reported) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 3.576s
+Ran 47 tests in 3.398s
 
 OK
