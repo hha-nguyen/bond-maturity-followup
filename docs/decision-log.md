@@ -10,7 +10,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 |---|---|---|
 | D1 | Treat a wrongly "clear" reply as the worst error | Accepted |
 | D2 | Quick interprets sales replies; reminders use a code template | Accepted |
-| D3 | Quick Plus trial with manual file transfer | Accepted |
+| D3 | Quick with manual file transfer; Plus trial replaced by Enterprise trial | Changed |
 | D4 | "Next five days" = calendar days, today included | Accepted |
 | D5 | Fixed reference date 2027-01-06, Asia/Ho_Chi_Minh | Accepted |
 | D6 | Code validates Quick output before anyone sees it as a plan | Accepted |
@@ -47,6 +47,11 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Cost: not automated, and a person can paste the wrong file. Import checks reduce that risk.
 - Would change if: the client moves to a pilot.
 - Say it: "The transfer is manual, and I say so. The checks at import are what I would keep in a pilot."
+
+### D3 update, 2026-12-29
+- Plus sign-up failed at AWS phone verification (`startSMS` returned `INTERMITTENT`), so Quick was set up as an Enterprise trial on an existing AWS account.
+- API access is now possible, but the transfer stays manual to fit the four-hour limit. The API is a next step.
+- The trial must be deleted before it is billed.
 
 ### D4. "Next five days" = calendar days, today included
 - Options: calendar or business days; today included or not.
