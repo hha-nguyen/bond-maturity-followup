@@ -2,11 +2,25 @@
 
 Quick only suggests a label and a quote. It cannot confirm a plan or trigger an action.
 """
+import json
 import re
 
 PLANS = {"repayment", "renewal"}
 LABELS = PLANS | {"more_time", "acknowledged", "unclear"}
 FIELDS = ("message_id", "transaction_id", "label", "quote")
+
+
+def parse_output(raw):
+    """Accept plain JSON or JSON inside one code fence. Anything else is an error."""
+    text = raw.strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL)
+    try:
+        output = json.loads(fenced.group(1) if fenced else text)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"Not valid JSON: {error}") from None
+    if not isinstance(output, list):
+        raise ValueError("Output is not a JSON list.")
+    return output
 
 
 def _squash(text):

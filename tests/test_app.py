@@ -1,0 +1,216 @@
+import tempfile
+import threading
+import unittest
+from http.client import HTTPConnection
+from pathlib import Path
+from unittest import mock
+from urllib.parse import urlencode
+import json
+
+from followup import service as service_module
+from followup.data import load_csv
+from followup.service import Forbidden, NotFound, Service, content_hash
+from followup.web import make_server
+from tests.test_rules import perfect_output
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.s = Service(Path(folder.name) / "test.db")
+        self.users = self.s.users()
+        self.ops = self.users["OPS"]
+
+    def approve(self, tid):
+        return self.s.approve(self.ops, tid, content_hash(self.s.reminder(self.ops, tid)))
+
+    def sent(self, tid):
+        return [d for d in self.s.deliveries(self.ops, tid) if d["result"] == "SENT"]
+
+    def import_perfect(self):
+        self.s.receive_replies(self.ops)
+        return self.s.import_quick(self.ops, json.dumps(perfect_output()))
+
+
+class Reminders(Base):
+    def test_draft_cannot_be_sent(self):
+        self.assertFalse(self.s.send(self.ops, "T001")[0])
+        self.assertEqual(self.s.deliveries(self.ops, "T001"), [])
+
+    def test_approved_is_sent_to_the_assigned_sales(self):
+        self.assertTrue(self.approve("T001")[0])
+        self.assertTrue(self.s.send(self.ops, "T001")[0])
+        self.assertEqual([d["recipient"] for d in self.sent("T001")], ["lan.tran@sales.example"])
+
+    def test_cancelled_cannot_be_approved_or_sent(self):
+        self.s.cancel(self.ops, "T003")
+        self.assertFalse(self.approve("T003")[0])
+        self.assertFalse(self.s.send(self.ops, "T003")[0])
+        self.assertEqual(self.s.deliveries(self.ops, "T003"), [])
+
+    def test_approved_then_cancelled_is_not_sent(self):
+        self.approve("T003")
+        self.s.cancel(self.ops, "T003")
+        self.assertFalse(self.s.send(self.ops, "T003")[0])
+
+    def test_sending_twice_creates_one_delivery(self):
+        self.approve("T001")
+        self.s.send(self.ops, "T001")
+        ok, message = self.s.send(self.ops, "T001")
+        self.assertFalse(ok)
+        self.assertIn("Already sent", message)
+        self.assertEqual(len(self.sent("T001")), 1)
+
+    def test_simultaneous_sends_create_one_delivery(self):
+        self.approve("T001")
+        threads = [threading.Thread(target=self.s.send, args=(self.ops, "T001")) for _ in range(8)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(len(self.sent("T001")), 1)
+
+    def test_failed_delivery_is_visible_and_retry_sends_once(self):
+        self.approve("T014")
+        self.assertFalse(self.s.send(self.ops, "T014")[0])
+        self.assertEqual(self.s.reminder(self.ops, "T014")["status"], "FAILED")
+        self.assertTrue(self.s.send(self.ops, "T014")[0])
+        self.assertFalse(self.s.send(self.ops, "T014")[0])
+        self.assertEqual([d["result"] for d in self.s.deliveries(self.ops, "T014")], ["FAILED", "SENT"])
+
+    def test_edit_after_approval_needs_new_approval(self):
+        self.approve("T001")
+        self.s.edit(self.ops, "T001", "New text")
+        self.assertFalse(self.s.send(self.ops, "T001")[0])
+
+    def test_cannot_approve_text_that_changed_after_opening(self):
+        old = content_hash(self.s.reminder(self.ops, "T001"))
+        self.s.edit(self.ops, "T001", "New text")
+        self.assertFalse(self.s.approve(self.ops, "T001", old)[0])
+
+    def test_reassigned_sales_resets_the_approval(self):
+        self.approve("T001")
+        rows = load_csv("data/transactions.csv")
+        rows[0]["sales_id"] = "S02"
+        real = service_module.load_csv
+        fake = lambda p: rows if "transactions" in p else real(p)
+        with mock.patch.object(service_module, "load_csv", fake):
+            self.assertFalse(self.s.send(self.ops, "T001")[0])
+            self.assertEqual(self.s.reminder(self.ops, "T001")["recipient"], "minh.le@sales.example")
+
+    def test_excluded_transaction_has_no_reminder(self):
+        for tid in ("T004", "T005", "T008", "T011"):
+            self.assertFalse(self.s.send(self.ops, tid)[0], tid)
+
+
+class Access(Base):
+    def test_sales_list_contains_only_own_transactions(self):
+        for uid, user in self.users.items():
+            if user["role"] == "sales":
+                rows = self.s.overview(user)
+                self.assertEqual({t["sales_id"] for t in rows["transactions"]}, {uid})
+                own = {t["transaction_id"] for t in rows["transactions"]}
+                self.assertTrue({a["transaction_id"] for a in rows["attention"]} <= own)
+
+    def test_direct_access_to_another_sales_transaction_is_refused(self):
+        self.import_perfect()
+        for call in (self.s.transaction, self.s.reminder, self.s.deliveries, self.s.replies):
+            with self.assertRaises(NotFound):
+                call(self.users["S01"], "T006")
+
+    def test_duplicate_id_is_hidden_from_sales(self):
+        for uid in ("S01", "S02"):
+            with self.assertRaises(NotFound):
+                self.s.transaction(self.users[uid], "T013")
+
+    def test_sales_cannot_act_even_on_own_transaction(self):
+        u = self.users["S01"]
+        for call in (lambda: self.s.approve(u, "T001", ""), lambda: self.s.send(u, "T001"),
+                     lambda: self.s.cancel(u, "T001"), lambda: self.s.edit(u, "T001", "x"),
+                     lambda: self.s.review(u, "T001", "renewal", "x"), lambda: self.s.export_for_quick(u),
+                     lambda: self.s.import_quick(u, "[]"), lambda: self.s.audit(u)):
+            with self.assertRaises(Forbidden):
+                call()
+
+
+class QuickOutput(Base):
+    def test_export_has_no_names_or_sales_identity(self):
+        self.s.receive_replies(self.ops)
+        for item in self.s.export_for_quick(self.ops):
+            self.assertEqual(set(item), {"message_id", "thread_transaction_id", "body"})
+
+    def test_import_changes_no_reminder(self):
+        self.approve("T001")
+        before = {t: self.s.reminder(self.ops, t)["status"] for t in ("T001", "T002", "T016")}
+        self.assertTrue(self.import_perfect()[0])
+        self.assertEqual(before, {t: self.s.reminder(self.ops, t)["status"] for t in before})
+        self.assertEqual(self.s.store.rows("SELECT * FROM deliveries"), [])
+
+    def test_text_that_is_not_json_is_refused(self):
+        self.s.receive_replies(self.ops)
+        self.assertFalse(self.s.import_quick(self.ops, "Sure! Here is the result")[0])
+
+    def test_json_inside_a_code_fence_is_accepted(self):
+        self.s.receive_replies(self.ops)
+        self.assertTrue(self.s.import_quick(self.ops, "```json\n[]\n```")[0])
+
+    def test_before_import_every_reply_needs_a_person(self):
+        self.s.receive_replies(self.ops)
+        self.assertEqual({t["outcome"] for t in self.s.overview(self.ops)["transactions"] if t["outcome"]},
+                         {"NEEDS_REVIEW"})
+
+    def test_review_settles_a_case_until_the_evidence_changes(self):
+        self.import_perfect()
+        outcome = lambda: {t["transaction_id"]: t["outcome"] for t in self.s.overview(self.ops)["transactions"]}["T015"]
+        self.assertEqual(outcome(), "NEEDS_REVIEW")
+        self.assertFalse(self.s.review(self.ops, "T015", "repayment", " ")[0])
+        self.s.review(self.ops, "T015", "repayment", "Called Minh, repayment is the latest wish")
+        self.assertEqual(outcome(), "PROPOSED_PLAN")
+        self.s.import_quick(self.ops, "[]")
+        self.assertEqual(outcome(), "NEEDS_REVIEW")
+
+
+class Http(Base):
+    def setUp(self):
+        super().setUp()
+        self.server = make_server(self.s, 0)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def call(self, method, path, user=None, form=None, headers=None):
+        con = HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+        head = {"Content-Type": "application/x-www-form-urlencoded", **(headers or {})}
+        if user:
+            head["Cookie"] = f"user={user}"
+        con.request(method, path, urlencode(form or {}), head)
+        response = con.getresponse()
+        body = response.read().decode()
+        con.close()
+        return response.status, body
+
+    def test_url_guessing_is_refused_and_leaks_nothing(self):
+        status, body = self.call("GET", "/transactions/T006", "S01")
+        self.assertEqual(status, 404)
+        self.assertNotIn("Demo Customer", body)
+        self.assertEqual(self.call("GET", "/transactions/T006", "S03")[0], 200)
+
+    def test_sales_cannot_post_actions_or_open_operations_pages(self):
+        self.assertEqual(self.call("POST", "/transactions/T001/send", "S01")[0], 403)
+        self.assertEqual(self.call("GET", "/audit", "S01")[0], 403)
+        self.assertEqual(self.call("GET", "/replies", "S01")[0], 403)
+
+    def test_no_user_sees_no_data(self):
+        self.assertNotIn("Demo Customer", self.call("GET", "/")[1])
+        self.assertEqual(self.call("POST", "/transactions/T001/send")[0], 403)
+
+    def test_cross_site_post_is_refused(self):
+        self.assertEqual(self.call("POST", "/transactions/T001/cancel", "OPS",
+                                   headers={"Origin": "http://evil.example"})[0], 403)
+
+    def test_message_text_is_escaped(self):
+        self.s.edit(self.ops, "T001", "<script>alert(1)</script>")
+        self.assertNotIn("<script>alert", self.call("GET", "/transactions/T001", "OPS")[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
