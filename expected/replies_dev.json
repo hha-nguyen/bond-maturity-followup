@@ -1,0 +1,67 @@
+[
+  {
+    "message_id": "D01",
+    "transaction_id": "T101",
+    "label": "renewal"
+  },
+  {
+    "message_id": "D02",
+    "transaction_id": "T102",
+    "label": "repayment"
+  },
+  {
+    "message_id": "D03",
+    "transaction_id": "T103",
+    "label": "more_time"
+  },
+  {
+    "message_id": "D04",
+    "transaction_id": "T104",
+    "label": "acknowledged"
+  },
+  {
+    "message_id": "D05",
+    "transaction_id": "T105",
+    "label": "unclear"
+  },
+  {
+    "message_id": "D06",
+    "transaction_id": "T106",
+    "label": "acknowledged"
+  },
+  {
+    "message_id": "D07",
+    "transaction_id": "T107",
+    "label": "renewal"
+  },
+  {
+    "message_id": "D08",
+    "transaction_id": "T108",
+    "label": "more_time"
+  },
+  {
+    "message_id": "D09",
+    "transaction_id": "T109",
+    "label": "repayment"
+  },
+  {
+    "message_id": "D09",
+    "transaction_id": "T110",
+    "label": "more_time"
+  },
+  {
+    "message_id": "D10",
+    "transaction_id": "T111",
+    "label": "unclear"
+  },
+  {
+    "message_id": "D11",
+    "transaction_id": "T112",
+    "label": "acknowledged"
+  },
+  {
+    "message_id": "D12",
+    "transaction_id": "T113",
+    "label": "unclear"
+  }
+]

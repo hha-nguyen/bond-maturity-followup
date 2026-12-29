@@ -1,0 +1,93 @@
+[
+  {
+    "message_id": "H01",
+    "transaction_id": "T001",
+    "label": "renewal",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H02",
+    "transaction_id": "T002",
+    "label": "repayment",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H03",
+    "transaction_id": "T003",
+    "label": "more_time",
+    "outcome": "STILL_OPEN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H04",
+    "transaction_id": "T006",
+    "label": "acknowledged",
+    "outcome": "STILL_OPEN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H05",
+    "transaction_id": "T007",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  },
+  {
+    "message_id": "H06",
+    "transaction_id": "T015",
+    "label": "renewal",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "CONFLICT"
+  },
+  {
+    "message_id": "H07",
+    "transaction_id": "T015",
+    "label": "repayment",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "CONFLICT"
+  },
+  {
+    "message_id": "H08",
+    "transaction_id": "T016",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  },
+  {
+    "message_id": "H09",
+    "transaction_id": "T016",
+    "label": "repayment",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "SENDER_NOT_ASSIGNED"
+  },
+  {
+    "message_id": "H10",
+    "transaction_id": "T001",
+    "label": "renewal",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H10",
+    "transaction_id": "T002",
+    "label": "repayment",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H11",
+    "transaction_id": "T014",
+    "label": "repayment",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "H12",
+    "transaction_id": "T007",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  }
+]

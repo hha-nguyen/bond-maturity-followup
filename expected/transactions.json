@@ -1,0 +1,142 @@
+[
+  {
+    "row": 1,
+    "transaction_id": "T001",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 2
+  },
+  {
+    "row": 2,
+    "transaction_id": "T002",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 0
+  },
+  {
+    "row": 3,
+    "transaction_id": "T003",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 5
+  },
+  {
+    "row": 4,
+    "transaction_id": "T004",
+    "decision": "EXCLUDED",
+    "reason": "OUTSIDE_WINDOW",
+    "days_to_maturity": 6
+  },
+  {
+    "row": 5,
+    "transaction_id": "T005",
+    "decision": "OVERDUE",
+    "reason": "PAST_MATURITY",
+    "days_to_maturity": -1
+  },
+  {
+    "row": 6,
+    "transaction_id": "T006",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 3
+  },
+  {
+    "row": 7,
+    "transaction_id": "T007",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 4
+  },
+  {
+    "row": 8,
+    "transaction_id": "T008",
+    "decision": "EXCLUDED",
+    "reason": "ALREADY_CLOSED",
+    "days_to_maturity": null
+  },
+  {
+    "row": 9,
+    "transaction_id": "T009",
+    "decision": "DATA_ISSUE",
+    "reason": "MISSING_DATE",
+    "days_to_maturity": null
+  },
+  {
+    "row": 10,
+    "transaction_id": "T010",
+    "decision": "DATA_ISSUE",
+    "reason": "INVALID_DATE",
+    "days_to_maturity": null
+  },
+  {
+    "row": 11,
+    "transaction_id": "T011",
+    "decision": "DATA_ISSUE",
+    "reason": "MISSING_SALES",
+    "days_to_maturity": null
+  },
+  {
+    "row": 12,
+    "transaction_id": "T012",
+    "decision": "DATA_ISSUE",
+    "reason": "UNKNOWN_SALES",
+    "days_to_maturity": null
+  },
+  {
+    "row": 13,
+    "transaction_id": "T013",
+    "decision": "DATA_ISSUE",
+    "reason": "DUPLICATE_ID",
+    "days_to_maturity": null
+  },
+  {
+    "row": 14,
+    "transaction_id": "T013",
+    "decision": "DATA_ISSUE",
+    "reason": "DUPLICATE_ID",
+    "days_to_maturity": null
+  },
+  {
+    "row": 15,
+    "transaction_id": "T014",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 4
+  },
+  {
+    "row": 16,
+    "transaction_id": "T015",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 1
+  },
+  {
+    "row": 17,
+    "transaction_id": "T016",
+    "decision": "INCLUDED",
+    "reason": "DUE_IN_WINDOW",
+    "days_to_maturity": 2
+  },
+  {
+    "row": 18,
+    "transaction_id": "T017",
+    "decision": "EXCLUDED",
+    "reason": "OUTSIDE_WINDOW",
+    "days_to_maturity": 45
+  },
+  {
+    "row": 19,
+    "transaction_id": "T018",
+    "decision": "EXCLUDED",
+    "reason": "ALREADY_CLOSED",
+    "days_to_maturity": null
+  },
+  {
+    "row": 20,
+    "transaction_id": "T019",
+    "decision": "DATA_ISSUE",
+    "reason": "INVALID_STATUS",
+    "days_to_maturity": null
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "reference_date": "2027-01-06",
+  "time_zone": "Asia/Ho_Chi_Minh",
+  "window_days": 5,
+  "simulated_delivery_failures": [
+    "duc.vo@sales.example"
+  ]
+}
