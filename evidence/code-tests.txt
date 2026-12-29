@@ -1,0 +1,51 @@
+test_direct_access_to_another_sales_transaction_is_refused (tests.test_app.Access.test_direct_access_to_another_sales_transaction_is_refused) ... ok
+test_duplicate_id_is_hidden_from_sales (tests.test_app.Access.test_duplicate_id_is_hidden_from_sales) ... ok
+test_sales_cannot_act_even_on_own_transaction (tests.test_app.Access.test_sales_cannot_act_even_on_own_transaction) ... ok
+test_sales_list_contains_only_own_transactions (tests.test_app.Access.test_sales_list_contains_only_own_transactions) ... ok
+test_cross_site_post_is_refused (tests.test_app.Http.test_cross_site_post_is_refused) ... ok
+test_message_text_is_escaped (tests.test_app.Http.test_message_text_is_escaped) ... ok
+test_no_user_sees_no_data (tests.test_app.Http.test_no_user_sees_no_data) ... ok
+test_sales_cannot_post_actions_or_open_operations_pages (tests.test_app.Http.test_sales_cannot_post_actions_or_open_operations_pages) ... ok
+test_url_guessing_is_refused_and_leaks_nothing (tests.test_app.Http.test_url_guessing_is_refused_and_leaks_nothing) ... ok
+test_before_import_every_reply_needs_a_person (tests.test_app.QuickOutput.test_before_import_every_reply_needs_a_person) ... ok
+test_export_has_no_names_or_sales_identity (tests.test_app.QuickOutput.test_export_has_no_names_or_sales_identity) ... ok
+test_import_changes_no_reminder (tests.test_app.QuickOutput.test_import_changes_no_reminder) ... ok
+test_json_inside_a_code_fence_is_accepted (tests.test_app.QuickOutput.test_json_inside_a_code_fence_is_accepted) ... ok
+test_review_settles_a_case_until_the_evidence_changes (tests.test_app.QuickOutput.test_review_settles_a_case_until_the_evidence_changes) ... ok
+test_text_that_is_not_json_is_refused (tests.test_app.QuickOutput.test_text_that_is_not_json_is_refused) ... ok
+test_approved_is_sent_to_the_assigned_sales (tests.test_app.Reminders.test_approved_is_sent_to_the_assigned_sales) ... ok
+test_approved_then_cancelled_is_not_sent (tests.test_app.Reminders.test_approved_then_cancelled_is_not_sent) ... ok
+test_cancelled_cannot_be_approved_or_sent (tests.test_app.Reminders.test_cancelled_cannot_be_approved_or_sent) ... ok
+test_cannot_approve_text_that_changed_after_opening (tests.test_app.Reminders.test_cannot_approve_text_that_changed_after_opening) ... ok
+test_draft_cannot_be_sent (tests.test_app.Reminders.test_draft_cannot_be_sent) ... ok
+test_edit_after_approval_needs_new_approval (tests.test_app.Reminders.test_edit_after_approval_needs_new_approval) ... ok
+test_excluded_transaction_has_no_reminder (tests.test_app.Reminders.test_excluded_transaction_has_no_reminder) ... ok
+test_failed_delivery_is_visible_and_retry_sends_once (tests.test_app.Reminders.test_failed_delivery_is_visible_and_retry_sends_once) ... ok
+test_reassigned_sales_resets_the_approval (tests.test_app.Reminders.test_reassigned_sales_resets_the_approval) ... ok
+test_sending_twice_creates_one_delivery (tests.test_app.Reminders.test_sending_twice_creates_one_delivery) ... ok
+test_simultaneous_sends_create_one_delivery (tests.test_app.Reminders.test_simultaneous_sends_create_one_delivery) ... ok
+test_answer_that_is_not_json_scores_zero (tests.test_evaluate.Evaluate.test_answer_that_is_not_json_scores_zero) ... ok
+test_expected_labels_pass (tests.test_evaluate.Evaluate.test_expected_labels_pass) ... ok
+test_guess_reported_as_a_plan_breaks_the_gate (tests.test_evaluate.Evaluate.test_guess_reported_as_a_plan_breaks_the_gate) ... ok
+test_wrong_plan_breaks_the_gate (tests.test_evaluate.Evaluate.test_wrong_plan_breaks_the_gate) ... ok
+test_list_matches_expected (tests.test_rules.Attention.test_list_matches_expected) ... ok
+test_no_reply_is_never_silent (tests.test_rules.Attention.test_no_reply_is_never_silent) ... ok
+test_bad_file_sends_everything_to_review (tests.test_rules.Replies.test_bad_file_sends_everything_to_review) ... ok
+test_confirmed_is_not_an_allowed_label (tests.test_rules.Replies.test_confirmed_is_not_an_allowed_label) ... ok
+test_contradicting_duplicate_output_goes_to_review (tests.test_rules.Replies.test_contradicting_duplicate_output_goes_to_review) ... ok
+test_empty_quote_goes_to_review (tests.test_rules.Replies.test_empty_quote_goes_to_review) ... ok
+test_holdout_outcomes_match_expected (tests.test_rules.Replies.test_holdout_outcomes_match_expected) ... ok
+test_invented_quote_goes_to_review (tests.test_rules.Replies.test_invented_quote_goes_to_review) ... ok
+test_label_on_unrelated_transaction_goes_to_review (tests.test_rules.Replies.test_label_on_unrelated_transaction_goes_to_review) ... ok
+test_plan_then_more_time_conflicts_but_the_reverse_does_not (tests.test_rules.Replies.test_plan_then_more_time_conflicts_but_the_reverse_does_not) ... ok
+test_skipped_message_goes_to_review (tests.test_rules.Replies.test_skipped_message_goes_to_review) ... ok
+test_changing_window_to_seven_adds_only_t004 (tests.test_rules.Transactions.test_changing_window_to_seven_adds_only_t004) ... ok
+test_empty_source_file_is_an_error (tests.test_rules.Transactions.test_empty_source_file_is_an_error) ... ok
+test_every_row_is_explained (tests.test_rules.Transactions.test_every_row_is_explained) ... ok
+test_every_row_matches_expected (tests.test_rules.Transactions.test_every_row_matches_expected) ... ok
+test_impossible_date_is_reported (tests.test_rules.Transactions.test_impossible_date_is_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 2.853s
+
+OK
