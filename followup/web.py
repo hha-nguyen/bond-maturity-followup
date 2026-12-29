@@ -138,10 +138,10 @@ def make_handler(service):
             menu = '<a href="/">Transactions</a>'
             if user and user["role"] == "operations":
                 menu += ' <a href="/replies">Replies</a> <a href="/audit">Audit log</a>'
+            switch = (f'<form method="post" action="/login">Simulated login: <select name="user">{options}</select> '
+                      "<button>Switch</button></form>") if user else ""
             page = (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                    f"<title>Bond follow-up</title><style>{CSS}</style><header>{menu}"
-                    f'<form method="post" action="/login">Simulated login: <select name="user">{options}</select> '
-                    f"<button>Switch</button></form></header><main>{body}</main></html>").encode()
+                    f"<title>Bond follow-up</title><style>{CSS}</style><header>{menu}{switch}</header><main>{body}</main></html>").encode()
             self.send_response(status)
             for key, value in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(page))),
                                ("Cache-Control", "no-store"), *headers):
@@ -166,7 +166,10 @@ def make_handler(service):
         def _get(self):
             url, user = urlparse(self.path), self._user()
             if not user:
-                return self._reply(200, "<h1>Choose a user</h1><p class='sim'>Login is simulated. Pick a user at the top.</p>")
+                choices = "".join(button("/login", f"{e(u['name'])} ({u['role']})", user=u["id"])
+                                  for u in service.users().values())
+                return self._reply(200, "<h1>Choose a user to continue</h1><p class='sim'>Login is simulated, "
+                                        f"there is no password.</p><section>{choices}</section>")
             message = parse_qs(url.query).get("m", [""])[0]
             note = f"<p class='msg'>{e(message)}</p>" if message else ""
             parts = url.path.strip("/").split("/")

@@ -203,6 +203,12 @@ class Http(Base):
         self.assertNotIn("Demo Customer", self.call("GET", "/")[1])
         self.assertEqual(self.call("POST", "/transactions/T001/send")[0], 403)
 
+    def test_first_page_offers_every_user(self):
+        body = self.call("GET", "/")[1]
+        for uid in self.users:
+            self.assertIn(f'name="user" value="{uid}"', body)
+        self.assertEqual(self.call("POST", "/login", form={"user": "OPS"})[0], 303)
+
     def test_cross_site_post_is_refused(self):
         self.assertEqual(self.call("POST", "/transactions/T001/cancel", "OPS",
                                    headers={"Origin": "http://evil.example"})[0], 403)

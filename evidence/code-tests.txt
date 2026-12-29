@@ -3,6 +3,7 @@ test_duplicate_id_is_hidden_from_sales (tests.test_app.Access.test_duplicate_id_
 test_sales_cannot_act_even_on_own_transaction (tests.test_app.Access.test_sales_cannot_act_even_on_own_transaction) ... ok
 test_sales_list_contains_only_own_transactions (tests.test_app.Access.test_sales_list_contains_only_own_transactions) ... ok
 test_cross_site_post_is_refused (tests.test_app.Http.test_cross_site_post_is_refused) ... ok
+test_first_page_offers_every_user (tests.test_app.Http.test_first_page_offers_every_user) ... ok
 test_message_text_is_escaped (tests.test_app.Http.test_message_text_is_escaped) ... ok
 test_no_user_sees_no_data (tests.test_app.Http.test_no_user_sees_no_data) ... ok
 test_sales_cannot_post_actions_or_open_operations_pages (tests.test_app.Http.test_sales_cannot_post_actions_or_open_operations_pages) ... ok
@@ -46,6 +47,6 @@ test_every_row_matches_expected (tests.test_rules.Transactions.test_every_row_ma
 test_impossible_date_is_reported (tests.test_rules.Transactions.test_impossible_date_is_reported) ... ok
 
 ----------------------------------------------------------------------
-Ran 46 tests in 2.853s
+Ran 47 tests in 3.576s
 
 OK
