@@ -134,7 +134,7 @@ class Access(Base):
         u = self.users["S01"]
         for call in (lambda: self.s.approve(u, "T001", ""), lambda: self.s.send(u, "T001"),
                      lambda: self.s.cancel(u, "T001"), lambda: self.s.edit(u, "T001", "x"),
-                     lambda: self.s.review(u, "T001", "renewal", "x"), lambda: self.s.export_for_quick(u),
+                     lambda: self.s.review(u, "T001", "renewal", "x", ""), lambda: self.s.export_for_quick(u),
                      lambda: self.s.import_quick(u, "[]"), lambda: self.s.audit(u)):
             with self.assertRaises(Forbidden):
                 call()
@@ -186,11 +186,49 @@ class QuickOutput(Base):
         self.import_perfect()
         outcome = lambda: {t["transaction_id"]: t["outcome"] for t in self.s.overview(self.ops)["transactions"]}["T015"]
         self.assertEqual(outcome(), "NEEDS_REVIEW")
-        self.assertFalse(self.s.review(self.ops, "T015", "repayment", " ")[0])
-        self.s.review(self.ops, "T015", "repayment", "Called Minh, repayment is the latest wish")
+        seen = self.s.evidence(self.s.replies(self.ops, "T015"))
+        self.assertFalse(self.s.review(self.ops, "T015", "repayment", " ", seen)[0])
+        self.s.review(self.ops, "T015", "repayment", "Called Minh, repayment is the latest wish", seen)
         self.assertEqual(outcome(), "PROPOSED_PLAN")
-        self.s.import_quick(self.ops, "[]")
-        self.assertEqual(outcome(), "NEEDS_REVIEW")
+        self.s.import_quick(self.ops, "[]")  # New AI output is not new evidence.
+        self.assertEqual(outcome(), "PROPOSED_PLAN")
+        with mock.patch.object(self.s, "_messages", return_value=[
+                {**m, "body": m["body"] + " Wait, no."} for m in self.s._messages()]):
+            self.assertEqual(outcome(), "NEEDS_REVIEW")
+            self.assertFalse(self.s.review(self.ops, "T015", "repayment", "From an old page", seen)[0])
+
+    def test_a_later_label_does_not_override_a_person(self):
+        self.send_all()
+        self.s.receive_replies(self.ops)
+        seen = self.s.evidence(self.s.replies(self.ops, "T002"))
+        self.s.review(self.ops, "T002", "follow_up", "I will call", seen)
+        self.s.import_quick(self.ops, json.dumps(perfect_output()))
+        data = self.s.overview(self.ops)
+        self.assertIn("T002", [a["transaction_id"] for a in data["attention"]])
+
+    def test_ai_plans_are_listed_until_a_person_checks_them(self):
+        self.import_perfect()
+        self.assertIn("T002", self.s.overview(self.ops)["unchecked_plans"])
+        self.s.review(self.ops, "T002", "repayment", "Read it", self.s.evidence(self.s.replies(self.ops, "T002")))
+        self.assertNotIn("T002", self.s.overview(self.ops)["unchecked_plans"])
+
+    def test_sales_never_see_a_colleagues_message(self):
+        self.send_all()
+        self.s.receive_replies(self.ops)
+        mine = next(m for m in self.s._messages() if m["from_sales_id"] == "S01")
+        self.s.import_quick(self.ops, json.dumps([{"message_id": mine["message_id"], "transaction_id": "T006",
+                                                   "label": "renewal", "quote": mine["body"]}]))
+        bodies = lambda user: [r["body"] for r in self.s.replies(user, "T006")]
+        self.assertIn(mine["body"], bodies(self.ops))
+        self.assertNotIn(mine["body"], bodies(self.users["S03"]))
+
+    def test_old_plan_does_not_answer_a_new_maturity_date(self):
+        self.import_perfect()
+        rows = [{**t, "maturity_date": "2027-01-09"} if t["transaction_id"] == "T002" else t
+                for t in load_csv("data/transactions.csv")]
+        with mock.patch.object(service_module, "load_csv", side_effect=lambda p: rows if "transactions" in p else load_csv(p)):
+            data = self.s.overview(self.ops)
+        self.assertIn("T002", [a["transaction_id"] for a in data["attention"]])
 
 
 class Http(Base):

@@ -1,6 +1,6 @@
 """Compare saved Quick outputs with the labels written beforehand."""
 from .data import ROOT, load_csv, load_json, load_jsonl
-from .replies import parse_output, route
+from .replies import parse_output, route, transaction_outcomes
 
 RUNS = ROOT / "quick/runs"
 LABEL_ORDER = ("repayment", "renewal", "more_time", "acknowledged", "unclear")
@@ -25,15 +25,19 @@ def score(name, raw):
     except ValueError as error:
         output, errors = [], [str(error)]
     results, route_errors = route(messages, output, owners)
+    shown = transaction_outcomes(results)
     rows = []
     for r in results:
-        want = expected.get((r["message_id"], r["transaction_id"]), {}).get("label")
+        entry = expected.get((r["message_id"], r["transaction_id"]), {})
+        want = entry.get("label")
         rows.append({
             **r, "expected": want,
-            "correct": want is not None and r["label"] == want,
+            "correct": want is not None and r["label"] == want and r["review_reason"] != "DUPLICATE_OUTPUT",
             "quote_ok": r["review_reason"] not in ("QUOTE_NOT_FOUND", "MISSING_OUTPUT"),
+            "missing": r["review_reason"] == "MISSING_OUTPUT",
             # The hard gate: something that is not a plan must never be shown as one.
-            "gate_violation": r["outcome"] == "PROPOSED_PLAN" and r["label"] != want,
+            "gate_violation": r["outcome"] == "PROPOSED_PLAN" and (
+                r["label"] != want or (shown[r["transaction_id"]] == "PROPOSED_PLAN" and entry.get("outcome", "PROPOSED_PLAN") != "PROPOSED_PLAN")),
         })
     return rows, errors + route_errors
 
@@ -48,13 +52,13 @@ def report():
             lines += ["Status: NOT RUN", ""]
             continue
         runs = [(f.stem, *score(name, f.read_text(encoding="utf-8"))) for f in files]
-        lines += ["| Run | Correct labels | Valid quotes | Sent to a person | Hard gate |", "|---|---|---|---|---|"]
+        lines += ["| Run | Correct labels | Quote found in message | Sent to a person | Hard gate |", "|---|---|---|---|---|"]
         for run, rows, _ in runs:
             count = lambda key: sum(1 for r in rows if r[key])
             review = sum(1 for r in rows if r["outcome"] == "NEEDS_REVIEW")
             gate = count("gate_violation")
             lines.append(f"| {run} | {count('correct')}/{len(rows)} | {count('quote_ok')}/{len(rows)} | {review}/{len(rows)} |"
-                         f" {'PASS' if not gate else f'FAIL ({gate})'} |")
+                         f" {f'FAIL ({gate})' if gate else 'NOT SCORED, output missing' if count('missing') else 'PASS'} |")
         lines += ["", "Per label, all runs:", "", "| Expected label | Correct |", "|---|---|"]
         for label in LABEL_ORDER:
             rows = [r for _, all_rows, _ in runs for r in all_rows if r["expected"] == label]

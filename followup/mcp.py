@@ -108,6 +108,8 @@ def answer(service, request):
 
 def make_handler(service, tokens, public_url):
     class Handler(BaseHTTPRequestHandler):
+        timeout = 15  # A stalled client must not hold a thread.
+
         def log_message(self, *args):
             pass
 
@@ -150,9 +152,18 @@ def make_handler(service, tokens, public_url):
                 return self._json(401, {"error": "unauthorized"}, [("WWW-Authenticate", where)])
             try:
                 request = json.loads(body)
-            except ValueError:
+            except (ValueError, RecursionError):
                 return self._json(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
-            reply = answer(service, request)
+            try:
+                reply = answer(service, request)
+                json.dumps(reply, ensure_ascii=False).encode()
+            except Exception as error:
+                try:
+                    service.quick_failed(type(error).__name__)
+                except Exception:  # The database itself may be the problem. Quick still gets an answer.
+                    pass
+                reply = {"jsonrpc": "2.0", "id": request.get("id") if isinstance(request, dict) else None,
+                         "error": {"code": -32603, "message": "Internal error"}}
             self._json(202 if reply is None else 200, reply)
 
         def _token(self, body):

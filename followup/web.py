@@ -147,7 +147,17 @@ def shell(service, user, path, title, crumb, body, message="", pill="", tools=""
             f"</div>{note}<div class='body'>{body}</div></div></div></html>")
 
 
-def overview_page(service, user):
+def quick_banner(service, user):
+    minutes, waiting = service.quick_status(user)
+    late = minutes is None or minutes > 35
+    text = "Quick has not called yet." if minutes is None else f"Last call from Quick: {int(minutes)} min ago."
+    text += f" Replies waiting for a label: {waiting}."
+    if late:
+        text += " It should call every 15 minutes: check the schedule, the tunnel and the permissions in Quick."
+    return f'<p><span class="tag {"high" if late else "SENT"}">{"check Quick" if late else "Quick is running"}</span> {e(text)}</p>'
+
+
+def overview_page(service, user, live=False):
     data, config, sales = service.overview(user), service.config(), service.sales()
     rows = data["transactions"]
     name = lambda t: e(sales[t["sales_id"]]["name"]) if t["sales_id"] in sales else e(t["sales_id"] or "none")
@@ -155,10 +165,14 @@ def overview_page(service, user):
              ("Need a person", len(data["attention"])),
              ("Reminders sent", sum(t["reminder"] == "SENT" for t in rows)),
              ("Proposed plans", sum(t["outcome"] == "PROPOSED_PLAN" for t in rows))]
-    page = '<div class="stats">' + "".join(f'<div class="stat"><b>{n}</b><span>{s}</span></div>' for s, n in stats) + "</div>"
+    page = quick_banner(service, user) if live and user["role"] == "operations" else ""
+    page += '<div class="stats">' + "".join(f'<div class="stat"><b>{n}</b><span>{s}</span></div>' for s, n in stats) + "</div>"
     page += "<section><h2>Needs a person</h2>" + table(
         ["Transaction", "Priority", "Reason"],
         [[link(a["transaction_id"]), tag(a["priority"]), words(a["reason"])] for a in data["attention"]]) + "</section>"
+    if data["unchecked_plans"]:
+        page += ("<section><h2>Proposed plans, check before acting</h2><p>Read by AI, not yet checked by a person: "
+                 + ", ".join(map(link, data["unchecked_plans"])) + ". Read the reply and save a review.</p></section>")
     page += "<section><h2>All transactions, with the reason</h2>" + table(
         ["ID", "Customer", "Maturity", "Sales", "Decision", "Why", "Reminder", "Reply"],
         [[link(t["transaction_id"]), e(t["customer_name"]), e(t["maturity_date"] or "missing"), name(t),
@@ -269,7 +283,7 @@ def transaction_page(service, user, transaction_id):
     if results and operations:
         options = "".join(f'<option value="{d}">{words(d)}</option>' for d in REVIEW_DECISIONS)
         panel += ("<section><h3>Operations review</h3><p>Saved as a proposed plan, not a customer instruction.</p>"
-                  f'<form class="stack" method="post" action="{base}/review"><select name="decision" aria-label="Decision">{options}</select>'
+                  f'<form class="stack" method="post" action="{base}/review"><input type="hidden" name="seen" value="{service.evidence(results)}"><select name="decision" aria-label="Decision">{options}</select>'
                   '<input name="note" placeholder="Why? (required)" aria-label="Reason" required><button>Save review</button></form></section>')
 
     data = service.overview(user)
@@ -356,7 +370,7 @@ def make_handler(service, live=False):
                                    f"<div class=page><section>{choices}</section></div>")
             parts = url.path.strip("/").split("/")
             if url.path == "/":
-                page = overview_page(service, user)
+                page = overview_page(service, user, live)
             elif url.path == "/replies":
                 page = replies_page(service, user, live)
             elif url.path == "/audit":
@@ -400,7 +414,7 @@ def make_handler(service, live=False):
                     "send": lambda: service.send(user, tid),
                     "check": lambda: service.check_slack(user, tid),
                     "edit": lambda: service.edit(user, tid, form.get("body", "")),
-                    "review": lambda: service.review(user, tid, form.get("decision", ""), form.get("note", "")),
+                    "review": lambda: service.review(user, tid, form.get("decision", ""), form.get("note", ""), form.get("seen", "")),
                 }
                 if parts[2] in actions:
                     return self._go(f"/transactions/{quote(tid)}", actions[parts[2]]()[1])

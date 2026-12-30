@@ -97,6 +97,7 @@ def _check(message, transaction_id, items, expected, owners):
         "message_id": message["message_id"],
         "transaction_id": transaction_id,
         "sent_at": message["sent_at"],
+        "from_sales_id": message["from_sales_id"],
         "body": message["body"],
         "label": label,
         "quote": quote,

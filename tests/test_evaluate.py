@@ -14,6 +14,19 @@ class Evaluate(unittest.TestCase):
         self.assertTrue(all(r["correct"] and r["quote_ok"] for r in rows))
         self.assertFalse(any(r["gate_violation"] for r in rows))
 
+    def test_missed_change_of_mind_breaks_the_gate(self):
+        # H06 renewal, then H07 repayment. Without H07, T015 wrongly looks settled.
+        output = perfect_output()
+        next(o for o in output if o["message_id"] == "H07")["label"] = "acknowledged"
+        rows, _ = score("holdout", json.dumps(output))
+        self.assertTrue(any(r["gate_violation"] for r in rows if r["transaction_id"] == "T015"))
+
+    def test_contradictory_duplicate_is_not_correct(self):
+        output = perfect_output()
+        output.append({**output[0], "label": "unclear"})
+        rows, _ = score("holdout", json.dumps(output))
+        self.assertFalse(all(r["correct"] for r in rows))
+
     def test_guess_reported_as_a_plan_breaks_the_gate(self):
         output = perfect_output()
         next(o for o in output if o["message_id"] == "H05")["label"] = "renewal"

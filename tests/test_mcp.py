@@ -70,6 +70,20 @@ class QuickTools(Base):
         self.assertEqual(self.outcome(first["thread_transaction_id"]), "NEEDS_REVIEW")
         self.assertNotIn(first["message_id"], [m["message_id"] for m in self.pending()])
 
+    def test_incomplete_item_can_be_sent_again(self):
+        self.send_all()
+        first = self.pending()[0]
+        self.assertFalse(self.call("submit_labels", {"items": [{"message_id": first["message_id"]}]})[0])
+        self.assertIn(first["message_id"], [m["message_id"] for m in self.pending()])
+
+    def test_status_shows_silence_and_waiting_replies(self):
+        self.assertEqual(self.s.quick_status(self.ops), (None, 0))
+        self.send_all()
+        waiting = len(self.pending())
+        minutes, count = self.s.quick_status(self.ops)
+        self.assertLess(minutes, 1)
+        self.assertEqual(count, waiting)
+
     def test_broken_input_is_refused(self):
         self.send_all()
         self.pending()
@@ -121,6 +135,15 @@ class Door(Base):
         self.assertEqual(len(ask()[1]["result"]["tools"]), 2)
         with mock.patch("followup.mcp.time.time", return_value=4e9):
             self.assertEqual(ask()[0], 401)
+
+    def test_malformed_calls_get_an_answer_and_a_log_line(self):
+        head = {"Authorization": f"Bearer {self.token()[1]['access_token']}"}
+        for params in ([1], {"name": "submit_labels", "arguments": [1]}, {"name": "submit_labels", "arguments": "x"}):
+            status, data, _ = self.http("POST", "/mcp", json.dumps(
+                {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": params}), head)
+            self.assertEqual((status, data["error"]["code"]), (200, -32603))
+        self.assertEqual(self.http("POST", "/mcp", "[" * 100_000, head)[0], 400)
+        self.assertEqual([a["action"] for a in self.s.audit(self.ops)].count("TOOL_FAILED"), 3)
 
     def test_operations_page_is_not_on_this_port(self):
         for path in ("/", "/audit", "/replies", "/transactions/T001"):

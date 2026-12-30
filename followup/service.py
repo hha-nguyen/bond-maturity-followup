@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from .attention import attention_list
 from .data import load_config, load_csv, load_jsonl
-from .replies import parse_output, route, transaction_outcomes
+from .replies import FIELDS, parse_output, route, transaction_outcomes
 from .slack import SlackError, SlackUnknown, channel_name
 from .store import Store
 from .transactions import classify
@@ -269,7 +269,7 @@ class Service:
         if time.time() - r["claimed_at"] < 30:
             return False, "Wait 30 seconds, the message may still arrive."
         try:
-            place = self.slack.find(r["sales_id"], _slack_text(r), r["claimed_at"] - 5)
+            place = self.slack.find(r["sales_id"], _slack_text(r), r["claimed_at"] - 120)  # Clocks differ.
         except (SlackError, SlackUnknown) as error:
             return False, f"Could not check Slack: {error}. Nothing changed."
         if place:
@@ -361,7 +361,7 @@ class Service:
         with self.store.write() as con:
             saved = self._latest_output(con)
             done = {item["message_id"] for item in saved}
-            new = [i for i in output if isinstance(i, dict) and isinstance(i.get("message_id"), str)
+            new = [i for i in output if isinstance(i, dict) and all(isinstance(i.get(f), str) for f in FIELDS)
                    and i["message_id"] in known - done]
             message = " ".join([f"{len({i['message_id'] for i in new})} new replies labelled."] + errors)
             if new:
@@ -389,6 +389,19 @@ class Service:
     def _owners(self):
         return {t["transaction_id"]: t["sales_id"] for t in self._all() if t["reason"] != "DUPLICATE_ID"}
 
+    def quick_failed(self, detail):
+        self._audit(QUICK, "TOOL_FAILED", None, detail)
+
+    def quick_status(self, user):
+        """Minutes since Quick last called (None: never), and how many replies still wait for a label."""
+        self._require_operations(user)
+        last = self.store.rows("SELECT at FROM audit WHERE actor=? ORDER BY id DESC LIMIT 1", (QUICK["id"],))
+        minutes = None
+        if last:
+            minutes = (datetime.now(timezone.utc) - datetime.fromisoformat(last[0]["at"])).total_seconds() / 60
+        done = {item["message_id"] for item in self._latest_output()}
+        return minutes, sum(m["message_id"] not in done for m in self._messages())
+
     def _latest_output(self, con=None):
         sql = "SELECT raw FROM imports ORDER BY id DESC LIMIT 1"
         last = con.execute(sql).fetchall() if con else self.store.rows(sql)
@@ -402,13 +415,14 @@ class Service:
 
     def replies(self, user, transaction_id):
         self.transaction(user, transaction_id)
-        return [r for r in self._results() if r["transaction_id"] == transaction_id]
+        return [r for r in self._results() if r["transaction_id"] == transaction_id
+                and (user["role"] == "operations" or r["from_sales_id"] == user["id"])]
 
     @staticmethod
-    def _evidence(results):
-        return _hash(*[[r["message_id"], r["body"], r["label"], r["review_reason"]] for r in results])
+    def evidence(results):
+        return _hash(*[[r["message_id"], r["body"]] for r in results])
 
-    def review(self, user, transaction_id, decision, note):
+    def review(self, user, transaction_id, decision, note, seen):
         """A person settles an unclear case. The result is still a proposed plan."""
         self._require_operations(user)
         results = self.replies(user, transaction_id)
@@ -416,10 +430,12 @@ class Service:
             return False, "Choose a decision and write a note."
         if not results:
             return False, "There is no reply to review."
+        if seen != self.evidence(results):
+            return False, "The replies changed since you opened the page. Read them again."
         with self.store.write() as con:
             con.execute("INSERT INTO reviews (at, actor, transaction_id, evidence, decision, note)"
                         " VALUES (?,?,?,?,?,?)", (_now(), user["id"], transaction_id,
-                                                 self._evidence(results), decision, note.strip()))
+                                                 self.evidence(results), decision, note.strip()))
             self._log(con, user["id"], "REVIEW", transaction_id, f"{decision}: {note.strip()}")
         return True, "Review saved."
 
@@ -427,7 +443,7 @@ class Service:
         """A review counts only for the replies it was based on."""
         rows = self.store.rows("SELECT * FROM reviews WHERE transaction_id=? ORDER BY id DESC LIMIT 1",
                                (transaction_id,))
-        return rows[0] if rows and rows[0]["evidence"] == self._evidence(results) else None
+        return rows[0] if rows and rows[0]["evidence"] == self.evidence(results) else None
 
     # ---- overview
 
@@ -435,21 +451,27 @@ class Service:
         transactions = self.transactions(user)
         mine = {t["transaction_id"] for t in transactions}
         results = [r for r in self._results() if r["transaction_id"] in mine]
-        outcomes = transaction_outcomes(results)
+        self.sync_drafts()
+        reminders = {(r["transaction_id"], r["maturity_date"]): r["status"]
+                     for r in self.store.rows("SELECT * FROM reminders")}
+        # Replies answer a sent reminder. After a date change, an old plan must not settle the new date.
+        asked = {t["transaction_id"] for t in transactions
+                 if reminders.get((t["transaction_id"], t["maturity_date"])) == "SENT"}
+        outcomes = {k: v for k, v in transaction_outcomes(results).items() if k in asked}
+        checked = set()
         for transaction_id in outcomes:
             review = self.current_review(
                 transaction_id, [r for r in results if r["transaction_id"] == transaction_id])
             if review:
+                checked.add(transaction_id)
                 outcomes[transaction_id] = (
                     "STILL_OPEN" if review["decision"] == "follow_up" else "PROPOSED_PLAN")
-        self.sync_drafts()
-        reminders = {(r["transaction_id"], r["maturity_date"]): r["status"]
-                     for r in self.store.rows("SELECT * FROM reminders")}
         for t in transactions:
             included = t["decision"] == "INCLUDED"
             t["reminder"] = reminders.get((t["transaction_id"], t["maturity_date"])) if included else None
             t["outcome"] = outcomes.get(t["transaction_id"])
         return {"transactions": transactions,
+                "unchecked_plans": [k for k, v in outcomes.items() if v == "PROPOSED_PLAN" and k not in checked],
                 "attention": attention_list(transactions, outcomes, self.config()["urgent_days"])}
 
     # ---- audit
