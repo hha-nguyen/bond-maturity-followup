@@ -5,6 +5,7 @@
 - Follow-up list with a reason for every row
 - Approve, cancel, edit, simulated send, failure and retry, duplicate prevention
 - Server-side access per sales person
+- Slack mode: checked with automated tests and a fake client. Real workspace: NOT RUN
 - Import and checking of Quick output, human review, attention list, audit log
 
 ## Incomplete or not tested
@@ -12,7 +13,7 @@
 - Amazon Quick runs: see the status in `../evidence/quick-results.md` and `../evidence/quick-questions.md`
 - Access inside Quick (Spaces, sharing): not run, it needs a second Quick identity
 - Quick API integration: not built, transfer is manual
-- Real login, email, monitoring, backups: not built
+- Real login, email, Slack user mapping, monitoring, backups: not built
 
 ## Confirm before a pilot
 

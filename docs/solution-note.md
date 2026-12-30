@@ -9,6 +9,7 @@ Operations at a fictional securities company checks maturing bonds, sends remind
 Show a small working demo so the operations manager can decide on a pilot.
 
 In scope: the follow-up list with reasons, reminder approval and simulated sending, reply interpretation, access per sales person, traceability.
+Optional: real sending and replies through a Slack demo workspace.
 Out of scope: real email, real login, second reminders, business-day calendars, interest, trading, production deployment.
 
 **Most important rule:** the system never turns uncertainty into a fact, and never sends without approval.
@@ -26,9 +27,9 @@ transactions.csv, sales.csv
         |
    [person] approve or cancel  --cancel-->  nothing is sent
         |
-   [code] simulated send: once only, result recorded
+   [code] send, simulated or Slack: once only, result recorded
         |
-   sales replies (simulated inbox)
+   sales replies (simulated inbox, or the Slack thread of that reminder)
         |
    ( manual copy: IDs and text only )
         |
@@ -58,6 +59,8 @@ Every action and every refused attempt goes to the audit log.
 - **Approval is tied to the exact text.** If the text or the recipient changes, approval is lost.
 - **Duplicates are blocked in the database.** One reminder per transaction and maturity date, one successful delivery per reminder. A failed delivery can be retried.
 - **Quick output is untrusted input.** An invented quote, unknown label, skipped message or wrong sender goes to a person. The import cannot approve or send.
+- **Slack: claim, post, record.** If Slack does not answer, the reminder is marked unknown and cannot be sent again until the app has looked in the channel.
+- **Replies are read only from threads of sent reminders.** An edited message gets a new ID, so an old AI label never applies to new text.
 - **Access is filtered on the server.** Another person's transaction returns the same answer as one that does not exist.
 - **Nothing stays open silently.** Anything without a clear plan is on the attention list.
 
@@ -82,7 +85,7 @@ From the brief: five-day window, three customer wishes (repayment, renewal, more
 |---|---|
 | Transactions, customers, sales staff, replies | Synthetic |
 | Login | Simulated: the user is picked from a list, there is no password |
-| Sending | Simulated: written to a local table |
+| Sending and replies | Simulated by default. Real Slack demo workspace with `--slack` |
 | Mailbox failure for one address | Simulated, first attempt only |
 | Moving data to and from Quick | Manual copy and paste |
 
@@ -105,6 +108,7 @@ These results show that the workflow and controls behave as designed on syntheti
 - A valid quote can still be misread. Code catches invented evidence, not wrong understanding.
 - Sales may misreport what the customer said. The system cannot see that.
 - 24 test replies written by the same author as the labels is a small and friendly sample.
-- With a real mail provider, a crash between sending and recording could cause a duplicate. The provider needs an idempotency key.
+- In Slack mode, a reply is attributed to the sales person who owns the private channel, not checked against a Slack user ID. A pilot needs that mapping.
+- Slack replies are fetched when operations clicks a button, and only from threads.
 - If the source system leaves out a transaction, this tool cannot know. A pilot needs a daily count check against the source.
 - Quick's own sharing permissions are not tested. The reply file must stay with operations.

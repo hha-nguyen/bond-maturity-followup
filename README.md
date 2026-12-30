@@ -2,7 +2,7 @@
 
 Helps an operations team see bond transactions maturing in the next five days, approve reminders to the right sales staff, and track their replies. Code decides dates, access and approval. Amazon Quick interprets free-text replies. A person decides anything unclear.
 
-All data is synthetic. Login, sending and incoming replies are simulated.
+All data is synthetic. Login is simulated. Sending and replies are simulated by default, or use a real Slack demo workspace.
 
 ## Run
 
@@ -11,6 +11,7 @@ Python 3.9 or later. No packages to install, no secrets needed.
 ```bash
 python3 -m unittest                    # automated checks
 python3 -m followup serve --reset      # web page at http://127.0.0.1:8080
+python3 -m followup serve --slack      # same page with a real Slack workspace, see docs/slack-setup.md
 python3 -m followup demo               # full workflow, writes evidence/demo-output.md
 python3 -m followup evaluate           # scores saved Quick outputs, writes evidence/quick-results.md
 ```

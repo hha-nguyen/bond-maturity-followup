@@ -26,6 +26,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D16 | Raise structured replies as a cheaper alternative to AI | Accepted |
 | D17 | Every edge case alerts a person, with two priority levels | Accepted |
 | D18 | Tie approval to the exact text and recipient | Proposed |
+| D19 | Real sending and replies through Slack, simulated mode kept | Accepted |
 
 ## Details
 
@@ -141,3 +142,13 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Why: otherwise someone could approve one text and send another. If the text or the sales person changes, approval is lost.
 - Cost: a small correction needs a second approval.
 - Say it: "You approve what you saw, not whatever is there later."
+
+### D19. Slack for sending and replies
+- Requested by the candidate: "Do it properly, with Slack or Teams."
+- Options: simulated inbox only, Slack, or Teams.
+- Why Slack: a free workspace and an internal app are enough. Teams usually needs a business tenant and admin approval.
+- Why one private channel per sales person: only its members see the customer data. Threads tie each reply to one transaction.
+- Why a button and not live events: events need a public server or an open connection. A button is enough for a demo.
+- Also fixes a flaw: replies used to appear for reminders that were never sent.
+- Cost: one secret to protect, one more failure mode (unknown result), and more code to explain. Simulated mode stays, so a reviewer can run everything without Slack.
+- Say it: "If Slack does not answer, we do not guess. We check the channel before sending again."
