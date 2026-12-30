@@ -44,7 +44,7 @@ transactions.csv, sales.csv
    proposed plan                 anything else: a person decides
 ```
 
-Every action and every refused attempt goes to the audit log.
+Workflow actions and most refused attempts go to the audit log. The local log is not tamper-proof.
 
 ### Who decides what
 

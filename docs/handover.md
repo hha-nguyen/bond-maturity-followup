@@ -33,4 +33,4 @@ Two to four weeks in parallel with the manual process, with one operations team 
 
 ## Clean-up
 
-Delete the Amazon Quick trial account after the demo session.
+After the demo session: stop the tunnel, delete the Quick schedule, connector and trial account, revoke the Slack bot token, delete the MCP secret and the local databases.

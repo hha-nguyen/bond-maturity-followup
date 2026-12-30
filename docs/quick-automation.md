@@ -14,7 +14,7 @@ Quick gets two tools over MCP and nothing else. There is no tool to approve, sen
 2. Start a tunnel to the tools port only: `ngrok http 8095`.
 3. `python3 -m followup serve --slack --db slack-demo.db --quick https://<tunnel address>`
 4. In Quick: Customize > Connectors > Create > Cloud connector > Model Context Protocol. Endpoint `https://<tunnel address>/mcp`, service authentication, token URL `https://<tunnel address>/token`.
-5. Both tools must be allowed without asking, otherwise a scheduled run can wait for a person. This is safe here because neither tool can approve or send.
+5. Both tools must be allowed without asking, otherwise a scheduled run can wait for a person. Neither tool can approve or send, but a wrong label can take a transaction off the attention list, so a person checks every AI plan. The tunnel provider may be able to see the traffic: use synthetic data only.
 6. Create an agent with `../quick/agent_instructions_auto.md`, link the two tools, publish it, then add a schedule. AWS documents 15 minutes as the shortest interval.
 
 ## Controls
