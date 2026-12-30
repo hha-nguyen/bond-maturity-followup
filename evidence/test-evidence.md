@@ -23,7 +23,8 @@ Full log: `code-tests.txt`. Run again with `python3 -m unittest`.
 | D19 | Slack: no duplicate when the result is unknown | Timeout while posting | Retry blocked until the channel was checked | As expected, PASS (fake Slack client) | `test_unknown_result_blocks_retry_until_checked`, `test_unknown_result_not_found_in_slack_can_be_retried` |
 | D19 | No reply before its reminder is sent | Load replies first, then send T001 | Empty, then T001 only | As expected, PASS | `test_no_reply_before_its_reminder_is_sent` |
 | D19 | An edited reply loses its AI label | Reply edited after import | Goes to a person | As expected, PASS (fake Slack client) | `test_edited_reply_loses_its_label` |
-| D19 | Real Slack workspace, end to end | Approve, send, reply, fetch | Message and reply visible in both | NOT RUN | manual |
+| D19 | Real Slack workspace, end to end | T001: send before approval, approve, send twice, reply in the thread, fetch | One message in the channel, reply shown on the page | As expected, PASS on 2026-12-30. Slack history shows one T001 message. The reply was typed by the demo operator | manual |
+| D19 | Real Slack workspace, delivery failure | T014 approved, channel `bond-s04` does not exist | Failure is visible, retry allowed | As expected, PASS on 2026-12-30. The retry itself was not run | manual |
 
 ## Amazon Quick checks
 

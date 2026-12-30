@@ -5,7 +5,7 @@
 - Follow-up list with a reason for every row
 - Approve, cancel, edit, simulated send, failure and retry, duplicate prevention
 - Server-side access per sales person
-- Slack mode: checked with automated tests and a fake client. Real workspace: NOT RUN
+- Slack mode: checked with automated tests and a fake client, plus one manual run in a real demo workspace (T001 sent and answered, T014 failed). Unknown results after a timeout: only tested with the fake client
 - Import and checking of Quick output, human review, attention list, audit log
 
 ## Incomplete or not tested
