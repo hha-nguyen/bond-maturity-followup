@@ -93,7 +93,10 @@ def main():
         write("evidence/demo-output.md", run())
     elif args.command == "evaluate":
         from .evaluate import report
+        from .charts import draw
         write("evidence/quick-results.md", report())
+        for path, body in draw().items():
+            write(path, body)
     else:
         export()
 
