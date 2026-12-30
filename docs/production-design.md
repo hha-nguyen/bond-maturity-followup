@@ -68,10 +68,11 @@ Proof of value: measure today's process for two weeks, then split sales teams at
 
 ## Architecture
 
-- **Source:** the bond ledger sends a daily file and changes. The app compares IDs, dates and principal totals with the ledger, so a missing transaction is noticed.
+- **Source:** the bond ledger stays the source of truth and is only read: a nightly file or a read replica, outside busy hours. Changes during the day can come later as events or change data capture. The app compares IDs, dates and principal totals with the ledger, so a missing transaction is noticed.
 - **Sales channel:** a task in the CRM the sales team already uses, plus a Teams or Slack notification through an approved, archived channel. US broker-dealers must keep business communications for at least three years, with an audit trail or in a non-erasable format. [7] The rules for this client must be confirmed. The channel sits behind one adapter, so Slack in the demo is replaceable.
-- **Core:** API Gateway with WAF, Lambda, DynamoDB, SQS with a dead-letter queue.
-- **No duplicate sends:** the state change and the send request are saved in one transaction, then published from the table's stream. Each send has a fixed key. If the result is unknown, the app checks the channel before retrying.
+- **Core:** API Gateway with WAF, Lambda, PostgreSQL on RDS (Multi-AZ, RDS Proxy), SQS with a dead-letter queue.
+- **Why PostgreSQL:** operations will keep asking for new filters and reconciliations, the data is relational and the volume is small. DynamoDB also has transactions and would fit if the queries were few and fixed.
+- **No duplicate sends:** the state change and the send request are saved in one transaction (an outbox table), then a worker puts the request on the queue. Each send has a fixed key. If the result is unknown, the app checks the channel before retrying.
 - **Reading replies:** Bedrock reads each reply when it arrives, with a fixed output format and no tools. Quick stays for operations questions, dashboards and the pilot.
 - **Customer instruction:** versioned, locked at the cut-off, sent to the existing order system, then matched with the order and the cash.
 - **Records:** message, prompt version, model version, label, policy result and approval for every case.
@@ -83,7 +84,7 @@ Lambda, not Kubernetes: load is low and uneven. If the client already runs EKS w
 
 | Risk | Control |
 |---|---|
-| Wrong person sees or changes data | Company SSO for staff, separate customer identity, ownership checked in the API, one role per function |
+| Wrong person sees or changes data | Company SSO for staff, separate customer identity, ownership checked in the API and again by row-level security in the database, one role per function |
 | Phishing through our own messages | Messages never contain a login link, only "open your app". Step-up login, the final choice is shown again, a receipt is sent |
 | Replayed or changed instruction | Bound to customer, transaction, version and expiry; used once |
 | Prompt injection in a reply | One reply per AI call, no tools, fixed output, code checks. The label cannot send, approve or trade |

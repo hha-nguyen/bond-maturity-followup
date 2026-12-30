@@ -16,3 +16,7 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | 2026-12-30 | Automatic mode: MCP tools, Quick connector and schedule, scoring, three AI reviews, fixes | 20:33 | 21:12 | Yes |
 | 2026-12-30 | Ten harder messages: labels, scoring, one run | 21:22 | 21:30 | Yes |
 | 2026-12-30 | Architecture diagrams, production design, security and architecture reviews, fixes | 21:35 | 22:04 | Yes |
+| 2026-12-31 | Shorter-window fix with a test | about 00:08 | 00:12 | Yes |
+| 2026-12-31 | Requirements check, diagram and document updates | 00:22 | 00:26 | Yes |
+
+The end minus start times of the counted rows are the assistant working. The candidate's own review and decision time is not in them and still has to be added to the total. Interview practice is not counted.

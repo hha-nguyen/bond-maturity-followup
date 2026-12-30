@@ -20,6 +20,10 @@ Full log: `code-tests.txt`. Run again with `python3 -m unittest`.
 | R10 | Sales see only their own transactions | S01 opens T006 in code and by URL | Refused, no data in the page | As expected, PASS | `test_direct_access_to_another_sales_transaction_is_refused`, `test_url_guessing_is_refused_and_leaks_nothing`, `test_sales_list_contains_only_own_transactions` |
 | R11 | AI output cannot approve or send | Import a full output | Reminder states unchanged, no delivery | As expected, PASS | `test_import_changes_no_reminder`, `test_confirmed_is_not_an_allowed_label` |
 | D17 | No open item is silent | No replies at all | Every included transaction is listed | As expected, PASS | `test_no_reply_is_never_silent`, `test_list_matches_expected` |
+| D17 | A shorter window keeps reminded cases | T007 reminded, then window 5 to 3 | T007 still listed, T003 not | As expected, PASS. Failed before the fix on 2026-12-31 | `test_shorter_window_keeps_cases_that_were_already_asked` |
+| D9 | An old answer does not settle a new maturity date | T001 answered, date moved, new reminder sent | T001 waits for an answer again | As expected, PASS. Failed before the fix on 2026-12-30 | `test_old_answer_does_not_settle_a_new_maturity_date` |
+| D7 | The operations page answers only on this laptop | Request with another host name | 403, no customer data | As expected, PASS | `test_page_answers_only_on_this_laptop` |
+| R1 | Rule change: 5 to 7 days | `window_days` 7 | Only T004 is added | As expected, PASS | `test_changing_window_to_seven_adds_only_t004` |
 | D19 | Slack: no duplicate when the result is unknown | Timeout while posting | Retry blocked until the channel was checked | As expected, PASS (fake Slack client) | `test_unknown_result_blocks_retry_until_checked`, `test_unknown_result_not_found_in_slack_can_be_retried` |
 | D19 | No reply before its reminder is sent | Load replies first, then send T001 | Empty, then T001 only | As expected, PASS | `test_no_reply_before_its_reminder_is_sent` |
 | D19 | An edited reply loses its AI label | Reply edited after import | Goes to a person | As expected, PASS (fake Slack client) | `test_edited_reply_loses_its_label` |

@@ -84,6 +84,6 @@ test_unknown_result_blocks_retry_until_checked (tests.test_slack.SlackFlow.test_
 test_unknown_result_not_found_in_slack_can_be_retried (tests.test_slack.SlackFlow.test_unknown_result_not_found_in_slack_can_be_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 84 tests in 7.705s
+Ran 84 tests in 7.507s
 
 OK

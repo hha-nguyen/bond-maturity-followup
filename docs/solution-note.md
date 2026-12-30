@@ -18,7 +18,15 @@ Out of scope: real email, real login, second reminders, business-day calendars, 
 
 ### Data flow
 
-Architecture: `architecture.png` (editable: `architecture.excalidraw`). One transaction step by step: `system-flow.png` (editable: `system-flow.excalidraw`).
+One transaction, step by step (editable: `system-flow.excalidraw`):
+
+![Data flow for one transaction](system-flow.png)
+
+What runs where (editable: `architecture.excalidraw`):
+
+![Current architecture](architecture.png)
+
+The same flow as text:
 
 ```
 transactions.csv, sales.csv
@@ -94,7 +102,7 @@ From the brief: five-day window, three customer wishes (repayment, renewal, more
 
 ### An AWS alternative
 
-API Gateway and Lambda for the workflow, DynamoDB with conditional writes for duplicates, EventBridge for the daily run, SES for email, company SSO for login, and Bedrock with a fixed output format for replies.
+API Gateway and Lambda for the workflow, PostgreSQL on RDS with the same unique keys for duplicates, EventBridge for the daily run, SES for email, company SSO for login, and Bedrock with a fixed output format for replies.
 Better: automated, with IAM, logs and monitoring. Worse: more to build and operate. It fits after a pilot shows value.
 
 A full proposal, with where a person is needed, how automation is earned and how success is measured: `production-design.md`. It is a design, not built.
@@ -114,6 +122,15 @@ Measured: the numbers above. Expected but not measured: less time spent on the l
 
 These results show that the workflow and controls behave as designed on synthetic examples. They do not show savings, accuracy on real replies, or production readiness.
 
+### What the mock data can and cannot show
+
+| The mock data shows | Only customer data can show |
+|---|---|
+| Date boundaries, missing, invalid and duplicate records are handled as agreed | How often such records occur, and which other errors exist |
+| Approval, cancellation, duplicate prevention and access work | Whether approval one by one is practical at the real volume |
+| Clear, vague, conflicting and hostile replies take the right path | How accurate Quick is on real wording, abbreviations and mixed languages |
+| Two Vietnamese styles of reply can be read | Whether sales reply in the thread at all |
+
 ## Known limits
 
 - Quick keeps its built-in tools. The instructions and the schedule limit the agent to our two tools, but our code cannot enforce that inside Quick. Quick memory can be turned off in its settings; this was not changed or tested.
@@ -121,7 +138,8 @@ These results show that the workflow and controls behave as designed on syntheti
 - Do not ask Quick relative dates such as "today" (D20).
 - A valid quote can still be misread. Code catches invented evidence, not wrong understanding.
 - Sales may misreport what the customer said. The system cannot see that.
-- 24 test replies written by the same author as the labels is a small and friendly sample.
+- 34 test replies are a small sample. 24 were written by the same author as the labels, 10 harder ones by an AI reviewer.
+- If the sales person changes after a reminder was sent, the new person is not reminded automatically. A late reply from the old one goes to a person.
 - In Slack mode, a reply is attributed to the sales person who owns the private channel, not checked against a Slack user ID. A pilot needs that mapping.
 - In automatic mode a reply can wait up to 15 minutes, the shortest schedule Quick offers. Replies are read only from threads.
 - If the laptop or tunnel is down, Quick cannot fetch. The overview shows when Quick last called and warns after 35 minutes, but nobody is paged.

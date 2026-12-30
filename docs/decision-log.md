@@ -29,6 +29,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D19 | Real sending and replies through Slack, simulated mode kept | Accepted |
 | D20 | Do not send relative dates to Quick; code states the date | Proposed |
 | D21 | Quick calls the app through two MCP tools on a schedule; copy and paste becomes the fallback | Accepted, replaces D3 |
+| D22 | PostgreSQL, not DynamoDB, in the production proposal | Accepted, proposed by the candidate |
 
 ## Details
 
@@ -87,7 +88,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Options: JSON files, or a small database.
 - Why: the database refuses a second reminder even if the button is clicked twice.
 - Cost: one local file, not built for many users.
-- Would change if: this moves to AWS, for example DynamoDB conditional writes.
+- Would change if: this moves to AWS, for example PostgreSQL on RDS with the same unique keys (D22).
 - Say it: "Duplicate prevention lives in the database, not in the button."
 
 ### D9. Conflicting replies go to a person
@@ -169,3 +170,12 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Cost: a public address with OAuth, one more thing that can fail, and up to 15 minutes of delay.
 - Found on the way: Quick refused to publish the first wording of the instructions, which quoted attack phrases. The rule now describes them instead.
 - Say it: "The AI has two tools into our app. Neither can approve or send. It can still suggest a wrong label, so a person checks every plan."
+
+### D22. PostgreSQL in the production proposal
+- Proposed by the candidate. The AI assistant had first written DynamoDB.
+- Options: PostgreSQL on RDS, Aurora PostgreSQL, DynamoDB.
+- Why: the data is relational, and operations will keep asking for new filters and reports. Row-level security adds a second access check. "We need ACID" is not the reason, because DynamoDB also has transactions.
+- Cost: instance size, failover and connections have to be managed.
+- Would change if: queries are few and fixed (DynamoDB), or the load is much larger (Aurora).
+- The audit log goes to S3 with Object Lock, because it is only added to and must not change.
+- Say it: "Both can work. I choose PostgreSQL because operations will keep asking new questions."

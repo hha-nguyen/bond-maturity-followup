@@ -5,6 +5,22 @@ Expected results were written before the code and before any Quick run (D11).
 
 Reference date 2027-01-06 (Wednesday), Asia/Ho_Chi_Minh. Window: 0 to 5 calendar days, so 2027-01-06 to 2027-01-11.
 
+## Data model
+
+```mermaid
+erDiagram
+    SALES ||--o{ TRANSACTION : "is responsible for"
+    TRANSACTION ||--o{ REMINDER : "one per maturity date"
+    REMINDER ||--o{ DELIVERY : "attempts, one success"
+    TRANSACTION ||--o{ MESSAGE : "replies in its thread"
+    MESSAGE ||--o{ LABEL : "Quick suggests, with a quote"
+    TRANSACTION ||--o{ REVIEW : "decision by a person"
+```
+
+Transactions and sales staff come from CSV files. Quick output is stored as received and checked again on every read. An audit table records who did what.
+
+Reminder status: DRAFT, APPROVED, SENDING, SENT, FAILED or CANCELLED. Case outcome is separate: PROPOSED_PLAN, STILL_OPEN or NEEDS_REVIEW.
+
 ## Transaction rules, checked in this order
 
 1. ID appears more than once: DATA_ISSUE / DUPLICATE_ID, every row with that ID
