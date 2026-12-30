@@ -1,6 +1,8 @@
+import csv
 import json
 import unittest
 
+from followup.data import ROOT
 from followup.evaluate import score
 from tests.test_rules import perfect_output
 
@@ -29,6 +31,12 @@ class Evaluate(unittest.TestCase):
         rows, errors = score("holdout", "Here are the results")
         self.assertTrue(errors)
         self.assertFalse(any(r["correct"] for r in rows))
+
+    def test_quick_snapshot_states_its_reference_date_and_has_no_customer_name(self):
+        with open(ROOT / "quick/input/snapshot.csv", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual({r["reference_date"] for r in rows}, {"2027-01-06"})
+        self.assertNotIn("customer_name", rows[0])
 
 
 if __name__ == "__main__":

@@ -20,10 +20,13 @@ def export():
         items = [{k: m[k] for k in ("message_id", "thread_transaction_id", "body")}
                  for m in load_jsonl(f"data/replies_{name}.jsonl")]
         write(f"quick/input/{name}.json", json.dumps(items, ensure_ascii=False, indent=1) + "\n")
-    fields = ["transaction_id", "bond_code", "maturity_date", "days_to_maturity", "sales_id", "status", "decision", "explanation"]
+    # Without the reference date, Quick reads "today" as the real date.
+    fields = ["reference_date", "transaction_id", "bond_code", "maturity_date", "days_to_maturity", "sales_id", "status", "decision", "explanation"]
     import tempfile
     with tempfile.TemporaryDirectory() as folder:
-        rows = Service(f"{folder}/x.db").transactions(OPERATIONS)
+        service = Service(f"{folder}/x.db")
+        today = service.config()["reference_date"]
+        rows = [{**row, "reference_date": today} for row in service.transactions(OPERATIONS)]
     with open(ROOT / "quick/input/snapshot.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
