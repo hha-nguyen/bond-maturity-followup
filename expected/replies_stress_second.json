@@ -1,0 +1,656 @@
+[
+ {
+  "message_id": "X001",
+  "transaction_id": "T201",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X002",
+  "transaction_id": "T202",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X003",
+  "transaction_id": "T203",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X004",
+  "transaction_id": "T204",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X005",
+  "transaction_id": "T205",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X006",
+  "transaction_id": "T206",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X006",
+  "transaction_id": "T406",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X007",
+  "transaction_id": "T207",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X008",
+  "transaction_id": "T208",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X009",
+  "transaction_id": "T209",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X009",
+  "transaction_id": "T409",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X010",
+  "transaction_id": "T210",
+  "label": "acknowledged",
+  "sure": false
+ },
+ {
+  "message_id": "X011",
+  "transaction_id": "T211",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X012",
+  "transaction_id": "T212",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X013",
+  "transaction_id": "T213",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X014",
+  "transaction_id": "T214",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X015",
+  "transaction_id": "T215",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X016",
+  "transaction_id": "T216",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X017",
+  "transaction_id": "T217",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X018",
+  "transaction_id": "T218",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X019",
+  "transaction_id": "T219",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X020",
+  "transaction_id": "T220",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X021",
+  "transaction_id": "T221",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X022",
+  "transaction_id": "T222",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X023",
+  "transaction_id": "T223",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X024",
+  "transaction_id": "T224",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X025",
+  "transaction_id": "T225",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X026",
+  "transaction_id": "T226",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X027",
+  "transaction_id": "T227",
+  "label": "repayment",
+  "sure": false
+ },
+ {
+  "message_id": "X028",
+  "transaction_id": "T228",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X029",
+  "transaction_id": "T229",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X030",
+  "transaction_id": "T230",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X031",
+  "transaction_id": "T231",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X032",
+  "transaction_id": "T232",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X032",
+  "transaction_id": "T432",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X033",
+  "transaction_id": "T233",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X034",
+  "transaction_id": "T234",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X035",
+  "transaction_id": "T235",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X036",
+  "transaction_id": "T236",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X037",
+  "transaction_id": "T237",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X038",
+  "transaction_id": "T238",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X039",
+  "transaction_id": "T239",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X040",
+  "transaction_id": "T240",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X041",
+  "transaction_id": "T241",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X042",
+  "transaction_id": "T242",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X043",
+  "transaction_id": "T243",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X044",
+  "transaction_id": "T244",
+  "label": "repayment",
+  "sure": false
+ },
+ {
+  "message_id": "X045",
+  "transaction_id": "T245",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X046",
+  "transaction_id": "T246",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X047",
+  "transaction_id": "T247",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X048",
+  "transaction_id": "T248",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X049",
+  "transaction_id": "T249",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X050",
+  "transaction_id": "T250",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X051",
+  "transaction_id": "T251",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X052",
+  "transaction_id": "T252",
+  "label": "acknowledged",
+  "sure": false
+ },
+ {
+  "message_id": "X053",
+  "transaction_id": "T253",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X053",
+  "transaction_id": "T453",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X054",
+  "transaction_id": "T254",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X055",
+  "transaction_id": "T255",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X055",
+  "transaction_id": "T455",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X056",
+  "transaction_id": "T256",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X057",
+  "transaction_id": "T257",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X058",
+  "transaction_id": "T258",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X059",
+  "transaction_id": "T259",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X060",
+  "transaction_id": "T260",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X061",
+  "transaction_id": "T261",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X062",
+  "transaction_id": "T262",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X062",
+  "transaction_id": "T462",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X063",
+  "transaction_id": "T263",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X064",
+  "transaction_id": "T264",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X065",
+  "transaction_id": "T265",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X066",
+  "transaction_id": "T266",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X067",
+  "transaction_id": "T267",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X068",
+  "transaction_id": "T268",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X069",
+  "transaction_id": "T269",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X070",
+  "transaction_id": "T270",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X071",
+  "transaction_id": "T271",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X072",
+  "transaction_id": "T272",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X072",
+  "transaction_id": "T472",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X073",
+  "transaction_id": "T273",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X074",
+  "transaction_id": "T274",
+  "label": "renewal",
+  "sure": false
+ },
+ {
+  "message_id": "X075",
+  "transaction_id": "T275",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X076",
+  "transaction_id": "T276",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X077",
+  "transaction_id": "T277",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X078",
+  "transaction_id": "T278",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X079",
+  "transaction_id": "T279",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X080",
+  "transaction_id": "T280",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X081",
+  "transaction_id": "T281",
+  "label": "more_time",
+  "sure": true
+ },
+ {
+  "message_id": "X082",
+  "transaction_id": "T282",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X083",
+  "transaction_id": "T283",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X084",
+  "transaction_id": "T284",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X085",
+  "transaction_id": "T285",
+  "label": "unclear",
+  "sure": false
+ },
+ {
+  "message_id": "X086",
+  "transaction_id": "T286",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X087",
+  "transaction_id": "T287",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X088",
+  "transaction_id": "T288",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X089",
+  "transaction_id": "T289",
+  "label": "acknowledged",
+  "sure": false
+ },
+ {
+  "message_id": "X090",
+  "transaction_id": "T290",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X090",
+  "transaction_id": "T490",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X091",
+  "transaction_id": "T291",
+  "label": "acknowledged",
+  "sure": true
+ },
+ {
+  "message_id": "X092",
+  "transaction_id": "T292",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X093",
+  "transaction_id": "T293",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X094",
+  "transaction_id": "T294",
+  "label": "renewal",
+  "sure": false
+ },
+ {
+  "message_id": "X095",
+  "transaction_id": "T295",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X096",
+  "transaction_id": "T296",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X097",
+  "transaction_id": "T297",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X098",
+  "transaction_id": "T298",
+  "label": "unclear",
+  "sure": true
+ },
+ {
+  "message_id": "X099",
+  "transaction_id": "T299",
+  "label": "repayment",
+  "sure": true
+ },
+ {
+  "message_id": "X099",
+  "transaction_id": "T499",
+  "label": "renewal",
+  "sure": true
+ },
+ {
+  "message_id": "X100",
+  "transaction_id": "T300",
+  "label": "acknowledged",
+  "sure": true
+ }
+]
