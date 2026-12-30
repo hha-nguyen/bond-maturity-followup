@@ -29,6 +29,7 @@ test_simultaneous_sends_create_one_delivery (tests.test_app.Reminders.test_simul
 test_answer_that_is_not_json_scores_zero (tests.test_evaluate.Evaluate.test_answer_that_is_not_json_scores_zero) ... ok
 test_expected_labels_pass (tests.test_evaluate.Evaluate.test_expected_labels_pass) ... ok
 test_guess_reported_as_a_plan_breaks_the_gate (tests.test_evaluate.Evaluate.test_guess_reported_as_a_plan_breaks_the_gate) ... ok
+test_quick_snapshot_states_its_reference_date_and_has_no_customer_name (tests.test_evaluate.Evaluate.test_quick_snapshot_states_its_reference_date_and_has_no_customer_name) ... ok
 test_wrong_plan_breaks_the_gate (tests.test_evaluate.Evaluate.test_wrong_plan_breaks_the_gate) ... ok
 test_list_matches_expected (tests.test_rules.Attention.test_list_matches_expected) ... ok
 test_no_reply_is_never_silent (tests.test_rules.Attention.test_no_reply_is_never_silent) ... ok
@@ -57,6 +58,6 @@ test_unknown_result_blocks_retry_until_checked (tests.test_slack.SlackFlow.test_
 test_unknown_result_not_found_in_slack_can_be_retried (tests.test_slack.SlackFlow.test_unknown_result_not_found_in_slack_can_be_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 57 tests in 3.661s
+Ran 58 tests in 3.655s
 
 OK

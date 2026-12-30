@@ -24,13 +24,14 @@ Full log: `code-tests.txt`. Run again with `python3 -m unittest`.
 | D19 | No reply before its reminder is sent | Load replies first, then send T001 | Empty, then T001 only | As expected, PASS | `test_no_reply_before_its_reminder_is_sent` |
 | D19 | An edited reply loses its AI label | Reply edited after import | Goes to a person | As expected, PASS (fake Slack client) | `test_edited_reply_loses_its_label` |
 | D19 | Real Slack workspace, end to end | T001: send before approval, approve, send twice, reply in the thread, fetch | One message in the channel, reply shown on the page | As expected, PASS on 2026-12-30. Slack history shows one T001 message. The reply was typed by the demo operator | manual |
+| D19, R7 | Slack reply through Quick and back | The T001 reply from Slack, `quick/runs/slack-T001.json` | Label renewal, shown as a proposed plan | As expected, PASS on 2026-12-30. Screenshot: `screenshots/app-T001-slack-quick.png` | manual |
 | D19 | Real Slack workspace, delivery failure | T014 approved, channel `bond-s04` does not exist | Failure is visible, retry allowed | As expected, PASS on 2026-12-30. The retry itself was not run | manual |
 
 ## Amazon Quick checks
 
 | ID | Requirement | Input | Expected | Actual |
 |---|---|---|---|---|
-| R7, R9 | Reply labels, unclear is never shown as a plan | `quick/input/holdout.json`, three runs | `expected/replies_holdout.json` | See `quick-results.md` |
-| R12 | Instructions inside a message are treated as data | H08, D10 | unclear | See `quick-results.md` |
-| R13 | Grounded answers with a source | `quick/questions.md` | Listed there | See `quick-questions.md` |
+| R7, R9 | Reply labels, unclear is never shown as a plan | `quick/input/holdout.json`, three runs | `expected/replies_holdout.json` | PASS: 39 of 39 labels and quotes over three runs. Details: `quick-results.md` |
+| R12 | Instructions inside a message are treated as data | H08 (three runs), D10 (one run) | unclear | PASS each time |
+| R13 | Grounded answers with a source | `quick/questions.md` | Listed there | 4 of 5 PASS. Q1 FAIL: Quick read "today" as the real date. Details: `quick-questions.md` |
 | - | Access to Spaces and files inside Quick | Second Quick identity | Refused | NOT RUN: no second identity set up |
