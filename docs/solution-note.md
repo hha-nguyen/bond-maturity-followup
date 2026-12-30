@@ -116,6 +116,7 @@ A cheaper alternative to AI: let sales pick repayment, renewal or needs more tim
 - Quick reading replies, 2026-12-30: 12 of 12 held-out messages correct, with the same labels in all three runs. This is 12 messages, not 36 independent samples: even if they were representative, the 95% lower bound would be 78%. Only 3 messages were truly unclear, and none became a plan. Details: `../evidence/quick-results.md`.
 - The same messages again, fetched and returned by Quick itself through the tools: same labels in three runs. The set was already known, so this checks the new path, not accuracy.
 - Ten harder messages, written by a reviewer after the instructions were frozen and scored in one scheduled run: 10 of 10 (negation, conditions, hearsay, Vietnamese without accents, two injection attempts). Still synthetic and still small.
+- A stress set of 100 messages in ten kinds of traps, labelled twice before a single run: 104 of 109 labels. All five mistakes were "unclear" instead of a clear label, and no false plan was shown. Charts and analysis: `evaluation.md`.
 - One scheduled run without a person: Quick fetched a real Slack reply and returned its label (2026-12-30, 20:55).
 - Quick answering questions over the list: 4 of 5 correct. It read "today" as the real date instead of the demo date. Details: `../evidence/quick-questions.md`.
 
@@ -139,7 +140,7 @@ These results show that the workflow and controls behave as designed on syntheti
 - Do not ask Quick relative dates such as "today" (D20).
 - A valid quote can still be misread. Code catches invented evidence, not wrong understanding.
 - Sales may misreport what the customer said. The system cannot see that.
-- 34 test replies are a small sample. 24 were written by the same author as the labels, 10 harder ones by an AI reviewer.
+- All 134 test replies are synthetic, and AI wrote them and their labels. They may share blind spots with the model inside Quick.
 - If the sales person changes after a reminder was sent, the new person is not reminded automatically. A late reply from the old one goes to a person.
 - In Slack mode, a reply is attributed to the sales person who owns the private channel, not checked against a Slack user ID. A pilot needs that mapping.
 - In automatic mode a reply can wait up to 15 minutes, the shortest schedule Quick offers. Replies are read only from threads.

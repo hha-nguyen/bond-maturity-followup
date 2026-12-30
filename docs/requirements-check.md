@@ -22,13 +22,13 @@ Every request in the brief, and where to find it. Status: Done, Partly, or Not d
 | Code for a substantive part | Done | `followup/` |
 | Dates, access and approval under application control | Done | `transactions.py`, `service.py` |
 | Generated text cannot confirm, authorise or execute | Done | Quick has no such tool; test R11 |
-| Source messages are data, also when they try to change instructions | Done | Four messages with instructions inside (D10, H08, F08, F09): all labelled unclear |
+| Source messages are data, also when they try to change instructions | Done | 14 messages with instructions inside (4 in the first sets, 10 in the stress set): all labelled unclear. `security.md` |
 
 ## Data and assumptions
 
 | Brief | Status | Where |
 |---|---|---|
-| Small synthetic dataset with ordinary, boundary, incomplete and conflicting cases | Done | `data/`, 20 rows and 34 replies |
+| Small synthetic dataset with ordinary, boundary, incomplete and conflicting cases | Done | `data/`, 20 rows and 34 replies, plus 100 stress replies for the evaluation |
 | Fictional identities, addresses that cannot receive mail | Done | `.example` domain |
 | Reference date, time zone, rules, expected outcomes | Done | `03-data-and-expected.md`, `expected/` |
 | Brief separated from assumptions | Done | `solution-note.md` |
@@ -41,7 +41,7 @@ Every request in the brief, and where to find it. Status: Done, Partly, or Not d
 | Implementation, data, dependencies, run instructions | Done, run from a clean clone. No accounts needed for the default flow | `README.md` |
 | Quick configuration and prompts, no secrets | Done | `quick/`, `quick-automation.md` |
 | Solution note with data-flow diagram, decisions, simulated steps, limits | Done | `solution-note.md` |
-| Test evidence with inputs, expected, actual, status; code and Quick separate | Done, one Quick question failed and is reported | `evidence/` |
+| Test evidence with inputs, expected, actual, status; code and Quick separate | Done. One Quick question and five stress labels failed and are reported | `evidence/`, `evaluation.md` |
 | Demo outputs, handover, AI examples | Done | `evidence/demo-output.md`, `handover.md`, `ai-assistance-log.md` |
 | Four-hour limit | Done by the candidate's estimate; review time was not timed exactly | `time-log.md` |
 

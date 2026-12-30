@@ -55,13 +55,22 @@ Reproducing the Quick part: [quick/README.md](quick/README.md).
 
 | Check | Result |
 |---|---|
-| Code | 88 of 88 tests pass |
+| Code | 89 of 89 tests pass |
 | Quick reads replies, held-out set | 12 of 12 messages, same labels in three runs |
 | Quick reads replies, harder set | 10 of 10 messages, one run |
+| Quick reads replies, stress set built to break it | 104 of 109 labels, one run. All 5 mistakes were too careful: "unclear", so a person looks |
 | Quick answers questions over the list | 4 of 5. It read "today" as the real date |
 | Access between users inside Quick | Not run, no second identity |
 
-Small synthetic sets: they show the method, not accuracy on real replies.
+![Expected label against Quick's label](docs/charts/stress-confusion.svg)
+
+Each row is the correct label, each column is what Quick said. Yellow is a mistake that only costs a person some time. Red would be a plan the customer never gave: there is none.
+
+Synthetic messages: they show the method, not accuracy on real replies. How it was measured, where it fails and how many real replies are needed: [docs/evaluation.md](docs/evaluation.md).
+
+## Security in one minute
+
+Assume the AI will be fooled. It sees only IDs and reply text, and returns only a label and a quote. It has no tool to approve or send, code checks every answer, and a person reads every plan. Threats, attacks tried and known gaps: [docs/security.md](docs/security.md).
 
 ## Where to look
 
@@ -70,6 +79,8 @@ Small synthetic sets: they show the method, not accuracy on real replies.
 | [docs/solution-note.md](docs/solution-note.md) | Problem, scope, assumptions, data flow, decisions, limits |
 | [docs/requirements-check.md](docs/requirements-check.md) | Every request in the brief, with status and evidence |
 | [evidence/test-evidence.md](evidence/test-evidence.md) | Inputs, expected and actual results, status |
+| [docs/evaluation.md](docs/evaluation.md) | How Quick was tested, with charts and every mistake |
+| [docs/security.md](docs/security.md) | Threats, controls, attacks tried, known gaps |
 | [evidence/demo-output.md](evidence/demo-output.md) | Output of the full workflow |
 | [docs/handover.md](docs/handover.md) | What works, what does not, what to confirm before a pilot |
 | [docs/ai-assistance-log.md](docs/ai-assistance-log.md) | How AI output was checked, corrected or rejected |

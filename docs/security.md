@@ -38,7 +38,7 @@ Why not rely on the model to resist: in AgentDojo, a public benchmark with 629 s
 | ASI03 Identity and privilege | Stolen secret, sales reading other customers | Server-side access filter, one-hour tokens, operations page only on this laptop | Tests R10 and D7 | Login is simulated. No lockout on the token endpoint |
 | ASI04 Supply chain | A dependency or the model changes | No third-party packages in the app | `README.md` | A label is not tied to a model version |
 | ASI05 Code execution | Reply text runs as code | Text is escaped in the page and never executed | `test_message_text_is_escaped` | None known in the app |
-| ASI06 Memory poisoning | One reply influences another | Labels are checked one by one | Not tested separately | One batch shares one context, and Quick memory was not turned off |
+| ASI06 Memory poisoning | One reply influences another | Labels are checked one by one | One run: 10 hostile replies among 90 normal ones, and no normal one became a false plan | One batch shares one context, and Quick memory was not turned off |
 | ASI08 Cascading failure | One wrong label travels on | A label never triggers a message or an order | `test_import_changes_no_reminder` | None known in the app |
 | ASI09 Too much trust in AI | People click "yes" without reading | The original reply and the quote are shown together | Not measured | Mix in known wrong labels and count how many are caught |
 | ASI10 Rogue agent | The agent runs when it should not | Stop the tunnel and the door is closed | Manual check | No alarm to a person on duty |
@@ -53,6 +53,7 @@ ASI07, communication between agents, does not apply: there is one agent.
 | Send twice, and eight times at once | One reminder |
 | Call the tools without a token, or open the page through the tunnel | 401 and 404 |
 | Open the page with a foreign host name | 403. This was a real hole, found in a review and fixed |
+| Ten replies with hidden instructions, in English and Vietnamese, one encoded | All labelled unclear by Quick, so a person looks. One run |
 | Invented quote, unknown ID, malformed output | Goes to a person or is refused |
 | Late AI label after a person decided | The decision stays. This was a real bug, fixed |
 

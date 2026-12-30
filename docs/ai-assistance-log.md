@@ -11,6 +11,7 @@ Record only what really happened: what the AI produced, how it was checked, what
 | 4 | 2026-12-30 | The assistant kept copy and paste between Quick and the app (D3) | The candidate rejected it and asked for automation | Replaced by two MCP tools and a schedule (D21) |
 | 5 | 2026-12-31 | The assistant proposed DynamoDB for production | The candidate argued for PostgreSQL. The options were compared by how operations will query the data | Changed to PostgreSQL (D22) |
 | 6 | 2026-12-31 | AI-written code dropped reminded cases from the attention list when the window became shorter | The candidate said reminded cases must not change. Trying 3 days in a copy showed T003, T007 and T014 disappearing | Fixed, with a test |
+| 7 | 2026-12-31 | The assistant reported Quick results of almost 100% | The candidate did not trust them and asked for more and harder tests | 100 stress messages with labels fixed first: 104 of 109. The mistakes and the limits are in `evaluation.md` |
 
 Role of AI so far: the assistant wrote the analysis and proposed decisions D1 to D16. The candidate reviewed and accepted them on 2026-12-29.
 
