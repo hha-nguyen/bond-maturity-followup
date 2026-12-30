@@ -104,6 +104,7 @@ A cheaper alternative to AI: let sales pick repayment, renewal or needs more tim
 - Code: see `../evidence/test-evidence.md`.
 - Quick reading replies, 2026-12-30: 12 of 12 held-out messages correct, with the same labels in all three runs. This is 12 messages, not 36 independent samples: even if they were representative, the 95% lower bound would be 78%. Only 3 messages were truly unclear, and none became a plan. Details: `../evidence/quick-results.md`.
 - The same messages again, fetched and returned by Quick itself through the tools: same labels in three runs. The set was already known, so this checks the new path, not accuracy.
+- Ten harder messages, written by a reviewer after the instructions were frozen and scored in one scheduled run: 10 of 10 (negation, conditions, hearsay, Vietnamese without accents, two injection attempts). Still synthetic and still small.
 - One scheduled run without a person: Quick fetched a real Slack reply and returned its label (2026-12-30, 20:55).
 - Quick answering questions over the list: 4 of 5 correct. It read "today" as the real date instead of the demo date. Details: `../evidence/quick-questions.md`.
 
