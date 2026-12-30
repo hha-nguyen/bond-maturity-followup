@@ -12,6 +12,7 @@ test_before_import_every_reply_needs_a_person (tests.test_app.QuickOutput.test_b
 test_export_has_no_names_or_sales_identity (tests.test_app.QuickOutput.test_export_has_no_names_or_sales_identity) ... ok
 test_import_changes_no_reminder (tests.test_app.QuickOutput.test_import_changes_no_reminder) ... ok
 test_json_inside_a_code_fence_is_accepted (tests.test_app.QuickOutput.test_json_inside_a_code_fence_is_accepted) ... ok
+test_no_reply_before_its_reminder_is_sent (tests.test_app.QuickOutput.test_no_reply_before_its_reminder_is_sent) ... ok
 test_review_settles_a_case_until_the_evidence_changes (tests.test_app.QuickOutput.test_review_settles_a_case_until_the_evidence_changes) ... ok
 test_text_that_is_not_json_is_refused (tests.test_app.QuickOutput.test_text_that_is_not_json_is_refused) ... ok
 test_approved_is_sent_to_the_assigned_sales (tests.test_app.Reminders.test_approved_is_sent_to_the_assigned_sales) ... ok
@@ -45,8 +46,17 @@ test_empty_source_file_is_an_error (tests.test_rules.Transactions.test_empty_sou
 test_every_row_is_explained (tests.test_rules.Transactions.test_every_row_is_explained) ... ok
 test_every_row_matches_expected (tests.test_rules.Transactions.test_every_row_matches_expected) ... ok
 test_impossible_date_is_reported (tests.test_rules.Transactions.test_impossible_date_is_reported) ... ok
+test_channel_must_include_the_app (tests.test_slack.SlackClient.test_channel_must_include_the_app) ... ok
+test_thread_skips_the_reminder_and_bots_and_reads_all_pages (tests.test_slack.SlackClient.test_thread_skips_the_reminder_and_bots_and_reads_all_pages) ... ok
+test_edited_reply_loses_its_label (tests.test_slack.SlackFlow.test_edited_reply_loses_its_label) ... ok
+test_only_approved_reminders_are_posted_and_only_once (tests.test_slack.SlackFlow.test_only_approved_reminders_are_posted_and_only_once) ... ok
+test_refused_post_can_be_retried (tests.test_slack.SlackFlow.test_refused_post_can_be_retried) ... ok
+test_sales_cannot_fetch_or_check (tests.test_slack.SlackFlow.test_sales_cannot_fetch_or_check) ... ok
+test_slack_outage_keeps_earlier_replies (tests.test_slack.SlackFlow.test_slack_outage_keeps_earlier_replies) ... ok
+test_unknown_result_blocks_retry_until_checked (tests.test_slack.SlackFlow.test_unknown_result_blocks_retry_until_checked) ... ok
+test_unknown_result_not_found_in_slack_can_be_retried (tests.test_slack.SlackFlow.test_unknown_result_not_found_in_slack_can_be_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 3.398s
+Ran 57 tests in 3.661s
 
 OK

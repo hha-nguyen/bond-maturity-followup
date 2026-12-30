@@ -74,6 +74,8 @@ Delivery log:
 
 ## 5. Replies interpreted by Amazon Quick
 
+The remaining reminders were approved and sent. T003 was cancelled, so its reply is ignored.
+
 NOT RUN: no saved Quick output yet. Until one is imported, every reply goes to a person.
 
 ## 6. What still needs a person
@@ -91,7 +93,7 @@ NOT RUN: no saved Quick output yet. Until one is imported, every reply goes to a
 | T015 | high | NEEDS_REVIEW |
 | T016 | high | NEEDS_REVIEW |
 | T019 | high | INVALID_STATUS |
-| T003 | normal | NEEDS_REVIEW |
+| T003 | normal | NO_REPLY |
 | T006 | normal | NEEDS_REVIEW |
 | T007 | normal | NEEDS_REVIEW |
 | T014 | normal | NEEDS_REVIEW |

@@ -20,6 +20,10 @@ Full log: `code-tests.txt`. Run again with `python3 -m unittest`.
 | R10 | Sales see only their own transactions | S01 opens T006 in code and by URL | Refused, no data in the page | As expected, PASS | `test_direct_access_to_another_sales_transaction_is_refused`, `test_url_guessing_is_refused_and_leaks_nothing`, `test_sales_list_contains_only_own_transactions` |
 | R11 | AI output cannot approve or send | Import a full output | Reminder states unchanged, no delivery | As expected, PASS | `test_import_changes_no_reminder`, `test_confirmed_is_not_an_allowed_label` |
 | D17 | No open item is silent | No replies at all | Every included transaction is listed | As expected, PASS | `test_no_reply_is_never_silent`, `test_list_matches_expected` |
+| D19 | Slack: no duplicate when the result is unknown | Timeout while posting | Retry blocked until the channel was checked | As expected, PASS (fake Slack client) | `test_unknown_result_blocks_retry_until_checked`, `test_unknown_result_not_found_in_slack_can_be_retried` |
+| D19 | No reply before its reminder is sent | Load replies first, then send T001 | Empty, then T001 only | As expected, PASS | `test_no_reply_before_its_reminder_is_sent` |
+| D19 | An edited reply loses its AI label | Reply edited after import | Goes to a person | As expected, PASS (fake Slack client) | `test_edited_reply_loses_its_label` |
+| D19 | Real Slack workspace, end to end | Approve, send, reply, fetch | Message and reply visible in both | NOT RUN | manual |
 
 ## Amazon Quick checks
 
