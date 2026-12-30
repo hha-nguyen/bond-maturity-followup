@@ -97,6 +97,8 @@ From the brief: five-day window, three customer wishes (repayment, renewal, more
 API Gateway and Lambda for the workflow, DynamoDB with conditional writes for duplicates, EventBridge for the daily run, SES for email, company SSO for login, and Bedrock with a fixed output format for replies.
 Better: automated, with IAM, logs and monitoring. Worse: more to build and operate. It fits after a pilot shows value.
 
+A full proposal, with where a person is needed, how automation is earned and how success is measured: `production-design.md`. It is a design, not built.
+
 A cheaper alternative to AI: let sales pick repayment, renewal or needs more time, with an optional note. This should be tested with the client first.
 
 ## Result
