@@ -18,7 +18,7 @@ flowchart LR
 
 | Control | Why | Where to see it |
 |---|---|---|
-| Expected results committed before code and before each Quick test set is run | The answer cannot be fitted to the output | Git history, for example `8b44caf` before `cff4b83` |
+| Expected results committed before code and before each Quick test set is run | The answer cannot be fitted to the output | Git history, for example `41aa054` before `6b5a21f`. After the submission, commits were split by topic and renamed; dates, order and content stayed the same |
 | Decisions written down with options and cost | The AI proposes, a person decides | [Decision log](reference/decision-log.md) |
 | Reviewers with a fresh context: security, architecture, evaluation, production | The author does not see its own mistakes | Example 3 below |
 | Labels made twice, the second time blind | One AI's reading is not the truth | [Evaluation](evaluation.md) |

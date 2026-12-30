@@ -26,7 +26,7 @@ flowchart LR
     G --> H["Read every mistake"]
 ```
 
-- **Labels before the run.** Committed at 00:57 on 2026-12-31 (`8b44caf`). Quick ran at 01:11.
+- **Labels before the run.** Committed at 00:57 on 2026-12-31 (`41aa054`). Quick ran at 01:11.
 - **Same path as the demo.** Quick fetched the messages and returned labels through its two tools. The prompt did not change.
 - **One run, nothing repeated or removed.** Raw output: `../quick/runs/stress-1.json`.
 - **Code does the scoring.** Labels are a fixed list, so no second AI is needed as a judge.
