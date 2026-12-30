@@ -7,12 +7,13 @@
 - Server-side access per sales person
 - Slack mode: checked with automated tests and a fake client, plus one manual run in a real demo workspace (T001 sent and answered, T014 failed). Unknown results after a timeout: only tested with the fake client
 - Import and checking of Quick output, human review, attention list, audit log
-- Amazon Quick reading replies: 39 of 39 on a small synthetic set. Questions over the list: 4 of 5, see `../evidence/quick-questions.md`
+- Amazon Quick fetches replies and returns labels by itself through two MCP tools, see `quick-automation.md`
+- Amazon Quick reading replies: 39 of 39 on a small synthetic set, by copy and paste and again through the tools. Questions over the list: 4 of 5, see `../evidence/quick-questions.md`
 
 ## Incomplete or not tested
 
 - Access inside Quick (Spaces, sharing): not run, it needs a second Quick identity
-- Quick API integration: not built, transfer is manual
+- Hosting: the MCP tools run on a laptop behind a temporary tunnel. A pilot needs a hosted endpoint, a real identity provider and an alarm when a scheduled run is missed
 - Real login, email, Slack user mapping, monitoring, backups: not built
 
 ## Confirm before a pilot

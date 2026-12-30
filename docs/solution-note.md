@@ -33,11 +33,11 @@ transactions.csv, sales.csv
         |
    sales replies (simulated inbox, or the Slack thread of that reminder)
         |
-   ( manual copy: IDs and text only )
+   get_new_replies, IDs and text only (MCP; manual copy as fallback)
         |
-   [Amazon Quick] label + exact quote for each reply
+   [Amazon Quick, on a schedule] label + exact quote for each reply
         |
-   ( manual paste )
+   submit_labels (MCP; manual paste as fallback)
         |
    [code] check format, IDs, quote, sender, conflicts
         |                                   |
@@ -63,6 +63,7 @@ Every action and every refused attempt goes to the audit log.
 - **Quick output is untrusted input.** An invented quote, unknown label, skipped message or wrong sender goes to a person. The import cannot approve or send.
 - **Slack: claim, post, record.** If Slack does not answer, the reminder is marked unknown and cannot be sent again until the app has looked in the channel.
 - **Replies are read only from threads of sent reminders.** An edited message gets a new ID, so an old AI label never applies to new text.
+- **Quick gets two tools, not the app.** It can read new replies and suggest labels. There is no tool to approve, send or review, so a misled agent cannot do it either. Details: `quick-automation.md`.
 - **Access is filtered on the server.** Another person's transaction returns the same answer as one that does not exist.
 - **Nothing stays open silently.** Anything without a clear plan is on the attention list.
 
@@ -89,7 +90,7 @@ From the brief: five-day window, three customer wishes (repayment, renewal, more
 | Login | Simulated: the user is picked from a list, there is no password |
 | Sending and replies | Simulated by default. Real Slack demo workspace with `--slack` |
 | Mailbox failure for one address | Simulated, first attempt only |
-| Moving data to and from Quick | Manual copy and paste |
+| Moving data to and from Quick | Automatic with `--quick`: two MCP tools and a 15-minute schedule in Quick. The tunnel to a laptop is for the demo only. Copy and paste is the fallback |
 
 ### An AWS alternative
 
@@ -102,6 +103,7 @@ A cheaper alternative to AI: let sales pick repayment, renewal or needs more tim
 
 - Code: see `../evidence/test-evidence.md`.
 - Quick reading replies, 2026-12-30: 39 of 39 labels correct on the held-out set (12 messages, 13 labels, three runs). No unclear reply was shown as a plan. Details: `../evidence/quick-results.md`.
+- The same messages again, fetched and returned by Quick itself through the tools: 39 of 39 in three runs. The set was already known, so this checks the new path, not new accuracy.
 - Quick answering questions over the list: 4 of 5 correct. It read "today" as the real date instead of the demo date. Details: `../evidence/quick-questions.md`.
 
 Measured: the numbers above. Expected but not measured: less time spent on the list and fewer missed transactions. A pilot has to measure both.
@@ -116,6 +118,8 @@ These results show that the workflow and controls behave as designed on syntheti
 - Sales may misreport what the customer said. The system cannot see that.
 - 24 test replies written by the same author as the labels is a small and friendly sample.
 - In Slack mode, a reply is attributed to the sales person who owns the private channel, not checked against a Slack user ID. A pilot needs that mapping.
-- Slack replies are fetched when operations clicks a button, and only from threads.
+- In automatic mode a reply can wait up to 15 minutes, the shortest schedule Quick offers. Replies are read only from threads.
+- If the laptop or tunnel is down, Quick cannot fetch. There is no alarm for that yet.
+- Quick may ask a person before a tool call ("Smart approvals"). It did so once in three runs, before `submit_labels` was set to always allowed.
 - If the source system leaves out a transaction, this tool cannot know. A pilot needs a daily count check against the source.
 - Quick's own sharing permissions are not tested. The reply file must stay with operations.

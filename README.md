@@ -12,6 +12,7 @@ Python 3.9 or later. No packages to install, no secrets needed.
 python3 -m unittest                    # automated checks
 python3 -m followup serve --reset      # web page at http://127.0.0.1:8080
 python3 -m followup serve --slack      # same page with a real Slack workspace, see docs/slack-setup.md
+python3 -m followup serve --slack --quick https://...  # Quick fetches and labels replies by itself, see docs/quick-automation.md
 python3 -m followup demo               # full workflow, writes evidence/demo-output.md
 python3 -m followup evaluate           # scores saved Quick outputs, writes evidence/quick-results.md
 ```

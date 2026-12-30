@@ -28,6 +28,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D18 | Tie approval to the exact text and recipient | Proposed |
 | D19 | Real sending and replies through Slack, simulated mode kept | Accepted |
 | D20 | Do not send relative dates to Quick; code states the date | Proposed |
+| D21 | Quick calls the app through two MCP tools on a schedule; copy and paste becomes the fallback | Accepted, replaces D3 |
 
 ## Details
 
@@ -160,3 +161,11 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Why: the date is a business rule, and rules belong to code (D6).
 - Cost: free questions typed by operations can still contain "today". A pilot needs a prepared question list or a check.
 - Say it: "Quick wasn't wrong about the calendar. My question was unclear, so now the date is always explicit."
+
+### D21. Quick calls the app, two tools only
+- Options: keep copy and paste; the Slack connector built into Quick; our own MCP tools.
+- Why not the Slack connector: AWS documents that its channel history leaves out threaded replies, and sales reply in threads. It would also give Quick wide access to Slack.
+- Why our own tools: Quick sees IDs and text only, and the existing checks stay in code.
+- Cost: a public address with OAuth, one more thing that can fail, and up to 15 minutes of delay.
+- Found on the way: Quick refused to publish the first wording of the instructions, which quoted attack phrases. The rule now describes them instead.
+- Say it: "The AI has two tools. Neither can approve or send, so the worst it can do is suggest a wrong label."
