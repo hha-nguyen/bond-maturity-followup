@@ -23,7 +23,7 @@ class SlackUnknown(Exception):
 def token_from_env():
     token = env_value("SLACK_BOT_TOKEN")
     if not token:
-        raise SystemExit("SLACK_BOT_TOKEN is missing. See docs/slack-setup.md.")
+        raise SystemExit("SLACK_BOT_TOKEN is missing. See docs/reference/slack-setup.md.")
     return token
 
 

@@ -87,7 +87,7 @@ These must be real, independent replies without a clear plan. More synthetic mes
 
 ## Run it again
 
-`python3 -m followup evaluate` scores the saved outputs and draws the charts. A new run with your own Quick account: `python3 -m followup stress --quick https://<tunnel address> --save quick/runs/stress-2.json`, see [quick-automation.md](quick-automation.md). All rows: [quick-results.md](../evidence/quick-results.md).
+`python3 -m followup evaluate` scores the saved outputs and draws the charts. A new run with your own Quick account: `python3 -m followup stress --quick https://<tunnel address> --save quick/runs/stress-2.json`, see [reference/quick-automation.md](reference/quick-automation.md). All rows: [quick-results.md](../evidence/quick-results.md).
 
 ## Sources
 

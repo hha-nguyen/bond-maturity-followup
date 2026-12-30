@@ -45,7 +45,7 @@ TOOLS = [
 def credentials_from_env():
     found = env_value("MCP_CLIENT_ID"), env_value("MCP_CLIENT_SECRET")
     if not all(found):
-        raise SystemExit("MCP_CLIENT_ID or MCP_CLIENT_SECRET is missing. See docs/quick-automation.md.")
+        raise SystemExit("MCP_CLIENT_ID or MCP_CLIENT_SECRET is missing. See docs/reference/quick-automation.md.")
     return found
 
 

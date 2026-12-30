@@ -67,7 +67,7 @@ Details: [test evidence](../evidence/test-evidence.md).
 - Quick reads several replies in one run, so a hostile reply shares a context with honest ones. In a pilot: one reply per call, no tools.
 - Where Quick processes text cannot be chosen. Legal must agree before real data is used.
 
-Controls planned for a pilot: [production design](production-design.md#security).
+Controls planned for a pilot: [production design](reference/production-design.md#security).
 
 ## Sources
 

@@ -7,7 +7,7 @@
 - Server-side access per sales person
 - Slack mode: checked with automated tests and a fake client, plus one manual run in a real demo workspace (T001 sent and answered, T014 failed). Unknown results after a timeout: only tested with the fake client
 - Import and checking of Quick output, human review, attention list, audit log
-- Amazon Quick fetches replies and returns labels by itself through two MCP tools, see `quick-automation.md`
+- Amazon Quick fetches replies and returns labels by itself through two MCP tools, see `reference/quick-automation.md`
 - Amazon Quick reading replies: 12 of 12 messages on a small synthetic set, same labels in three runs by copy and paste and three through the tools, plus 10 of 10 harder messages in one run. On a stress set built to break it: 104 of 109 labels, no false plan, see `evaluation.md`. Questions over the list: 4 of 5, see `../evidence/quick-questions.md`
 
 ## Incomplete or not tested
@@ -40,10 +40,14 @@ Two to four weeks in parallel with the manual process, with one operations team 
 
 ## AI-assisted development
 
-AI wrote most of the code and documents. Examples of checking and rejecting its output, with details in `ai-assistance-log.md`:
+AI wrote most of the code and documents. Examples of checking and rejecting its output, with details in `ai-usage.md`:
 
 1. Quick answered "none" to "Which open transactions mature today?". The answer fixed before the run was T002. Rejected: code now states the date.
 2. AI-written code passed its own 71 tests. Reviews with attack scripts still found real bugs, for example a colleague's message shown to the wrong sales person. Fixed, each with a test.
+
+## Time
+
+The AI assistant worked for about two and a quarter hours, measured per step. The candidate's own review was not timed. By the candidate's estimate the total stayed within the four-hour limit.
 
 ## Clean-up
 

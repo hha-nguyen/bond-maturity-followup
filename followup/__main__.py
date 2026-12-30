@@ -43,7 +43,7 @@ def main():
     serve.add_argument("--reset", action="store_true", help="start with an empty database")
     serve.add_argument("--slack", action="store_true", help="use a real Slack workspace")
     serve.add_argument("--replies", default="data/replies_holdout.jsonl", help="simulated inbox to use without --slack")
-    serve.add_argument("--quick", metavar="PUBLIC_URL", help="also open the two MCP tools for Amazon Quick, see docs/quick-automation.md")
+    serve.add_argument("--quick", metavar="PUBLIC_URL", help="also open the two MCP tools for Amazon Quick, see docs/reference/quick-automation.md")
     serve.add_argument("--quick-port", type=int, default=8095)
     commands.add_parser("slack-check", help="test the Slack token and channels")
     commands.add_parser("demo", help="run the workflow and write evidence/demo-output.md")

@@ -1,7 +1,30 @@
-# AI assistance log
+# How AI was used
 
-The brief asks for one or two concrete examples of how AI output was verified, corrected or rejected.
-Record only what really happened: what the AI produced, how it was checked, what changed.
+An AI assistant (Claude) wrote most of the code and documents and operated Quick in the browser. The candidate set the direction, questioned the design and decided. The rule was simple: **AI output counts only after something other than the AI's own claim has checked it.**
+
+## The way of working
+
+```mermaid
+flowchart LR
+    A["Brief<br/>rules and assumptions"] --> B["Expected results<br/>written first"]
+    B --> C["AI writes code"]
+    C --> D["Tests"]
+    D --> E["Separate AI reviewers<br/>attack it with scripts"]
+    E -->|"bug"| B
+    E --> F["Candidate questions<br/>and decides"]
+    F -->|"change"| B
+    F --> G["Commit"]
+```
+
+| Control | Why | Where to see it |
+|---|---|---|
+| Expected results committed before code and before each Quick test set is run | The answer cannot be fitted to the output | Git history, for example `8b44caf` before `cff4b83` |
+| Decisions written down with options and cost | The AI proposes, a person decides | [Decision log](reference/decision-log.md) |
+| Reviewers with a fresh context: security, architecture, evaluation, production | The author does not see its own mistakes | Example 3 below |
+| Labels made twice, the second time blind | One AI's reading is not the truth | [Evaluation](evaluation.md) |
+| Failures stay in the evidence | A hidden failure cannot be discussed | [Test evidence](../evidence/test-evidence.md) |
+
+## Where AI was wrong
 
 | # | Date | AI output | How it was checked | Result |
 |---|---|---|---|---|
@@ -13,6 +36,10 @@ Record only what really happened: what the AI produced, how it was checked, what
 | 6 | 2026-12-31 | AI-written code dropped reminded cases from the attention list when the window became shorter | The candidate said reminded cases must not change. Trying 3 days in a copy showed T003, T007 and T014 disappearing | Fixed, with a test |
 | 7 | 2026-12-31 | The assistant reported Quick results of almost 100% | The candidate did not trust them and asked for more and harder tests | 100 stress messages with labels fixed first: 104 of 109. The mistakes and the limits are in `evaluation.md` |
 
-Role of AI so far: the assistant wrote the analysis and proposed decisions D1 to D16. The candidate reviewed and accepted them on 2026-12-29.
+Examples 1 to 3 were caught by tests, fixed answers and AI reviewers. Examples 4 to 7 came from the candidate.
 
-Examples 1 to 3 were found and handled by the assistant through tests and fixed expected answers, not by the candidate. The assistant also operated Quick in the browser for the runs on 2026-12-30.
+## For the next person who works here with AI
+
+`CLAUDE.md` holds the rules that must not break. `.claude/skills/` holds two procedures used in this project: changing a business rule, and testing Quick. They were written at the end, from what was learned, and did not guide the earlier work.
+
+There are no separate specification files. The brief, the [data and rules](reference/data-and-rules.md) with expected results, and the decision log did that job for a project of this size.

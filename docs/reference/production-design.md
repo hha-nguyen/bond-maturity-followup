@@ -1,6 +1,6 @@
 # Production design (proposal, not built)
 
-The demo stays small on purpose: the brief asks for a lightweight solution and says production deployment is not required. This page shows what I would build after a successful pilot. Diagram: `architecture-production.png`.
+The demo stays small on purpose: the brief asks for a lightweight solution and says production deployment is not required. This page shows what I would build after a successful pilot. Diagram: `../diagrams/architecture-production.png`.
 
 Sizing assumption, to confirm with the client: 10,000 maturities a day, about 20 requests each. That is 200,000 a day, about 7 per second over an 8-hour day, 70 at a ten-times peak. Compute is not the bottleneck. People approving one by one, and one AI run reading hundreds of replies, are.
 

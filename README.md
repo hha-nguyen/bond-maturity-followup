@@ -10,11 +10,11 @@ All data is synthetic. Login is simulated. Sending and replies are simulated by 
 
 ## How it works
 
-![One transaction, from the list to a decision](docs/system-flow.png)
+![One transaction, from the list to a decision](docs/diagrams/system-flow.png)
 
 ## Architecture
 
-![Current architecture](docs/architecture.png)
+![Current architecture](docs/diagrams/architecture.png)
 
 Quick calls the app, never the other way round. It has two tools: read new replies and submit labels. It has no tool to approve or send.
 
@@ -45,8 +45,8 @@ To have Quick read your own typed reply, copy the input from the Replies page in
 Optional, with your own accounts:
 
 ```bash
-python3 -m followup serve --slack                      # real Slack workspace, see docs/slack-setup.md
-python3 -m followup serve --slack --quick https://...  # Quick fetches replies by itself, see docs/quick-automation.md
+python3 -m followup serve --slack                      # real Slack workspace, see docs/reference/slack-setup.md
+python3 -m followup serve --slack --quick https://...  # Quick fetches replies by itself, see docs/reference/quick-automation.md
 ```
 
 Reproducing the Quick part: [quick/README.md](quick/README.md).
@@ -74,20 +74,31 @@ Assume the AI will be fooled. It sees only IDs and reply text, and returns only 
 
 ## Where to look
 
-| Path | Content |
+**Start here**
+
+| | |
 |---|---|
-| [docs/solution-note.md](docs/solution-note.md) | Problem, scope, assumptions, data flow, decisions, limits |
-| [docs/requirements-check.md](docs/requirements-check.md) | Every request in the brief, with status and evidence |
-| [evidence/test-evidence.md](evidence/test-evidence.md) | Inputs, expected and actual results, status |
-| [docs/evaluation.md](docs/evaluation.md) | How Quick was tested, with charts and every mistake |
-| [docs/security.md](docs/security.md) | Threats, controls, attacks tried, known gaps |
-| [evidence/demo-output.md](evidence/demo-output.md) | Output of the full workflow |
-| [docs/handover.md](docs/handover.md) | What works, what does not, what to confirm before a pilot |
-| [docs/ai-assistance-log.md](docs/ai-assistance-log.md) | How AI output was checked, corrected or rejected |
-| [docs/decision-log.md](docs/decision-log.md) | Every decision, with options and cost |
-| [docs/03-data-and-expected.md](docs/03-data-and-expected.md) | Data model, business rules, expected outcomes |
-| [docs/production-design.md](docs/production-design.md) | Proposal for after a pilot, not built |
-| [docs/time-log.md](docs/time-log.md) | Time spent |
+| [Solution note](docs/solution-note.md) | Problem, scope, assumptions, data flow, decisions, limits |
+| [Test evidence](evidence/test-evidence.md) | Inputs, expected and actual results, status |
+| [Handover](docs/handover.md) | What works, what does not, what to confirm before a pilot |
+
+**Go deeper**
+
+| | |
+|---|---|
+| [Feature map](docs/feature-map.md) | Each request in the brief, with its code, test and evidence |
+| [Evaluation](docs/evaluation.md) | How Quick was tested, with charts and every mistake |
+| [Security](docs/security.md) | Threats, controls, attacks tried, known gaps |
+| [AI usage](docs/ai-usage.md) | How AI was used, checked and corrected |
+| [Reference](docs/reference/) | Decision log, data and rules, Quick and Slack set-up, production proposal |
+
+| Folder | Content |
+|---|---|
+| `followup/`, `tests/` | The application and its tests |
+| `data/`, `expected/` | Synthetic input and the results agreed beforehand |
+| `quick/` | Prompts, settings and raw answers of Amazon Quick |
+| `evidence/` | Test results, demo output, screenshots |
+| `CLAUDE.md`, `.claude/skills/` | Rules and procedures for working here with AI |
 
 ## Changing the rule
 
@@ -100,6 +111,6 @@ Example: five days to seven.
 
 ## Production proposal
 
-Not built. The brief does not ask for a production deployment; this supports the technical discussion. Details: [docs/production-design.md](docs/production-design.md).
+Not built. The brief does not ask for a production deployment; this supports the technical discussion. Details: [docs/reference/production-design.md](docs/reference/production-design.md).
 
-![Production proposal, not built](docs/architecture-production.png)
+![Production proposal, not built](docs/diagrams/architecture-production.png)

@@ -18,13 +18,13 @@ Out of scope: real email, real login, second reminders, business-day calendars, 
 
 ### Data flow
 
-One transaction, step by step (editable: `system-flow.excalidraw`):
+One transaction, step by step (editable: `diagrams/system-flow.excalidraw`):
 
-![Data flow for one transaction](system-flow.png)
+![Data flow for one transaction](diagrams/system-flow.png)
 
-What runs where (editable: `architecture.excalidraw`):
+What runs where (editable: `diagrams/architecture.excalidraw`):
 
-![Current architecture](architecture.png)
+![Current architecture](diagrams/architecture.png)
 
 The same flow as text:
 
@@ -71,11 +71,11 @@ Workflow actions and most refused attempts go to the audit log. The local log is
 - **Quick output is untrusted input.** An invented quote, unknown label, skipped message or wrong sender goes to a person. The import cannot approve or send.
 - **Slack: claim, post, record.** If Slack does not answer, the reminder is marked unknown and cannot be sent again until the app has looked in the channel.
 - **Replies are read only from threads of sent reminders.** An edited message gets a new ID, so an old AI label never applies to new text.
-- **Quick gets two tools, not the app.** It can read new replies and suggest labels. There is no tool to approve, send or review, so a misled agent cannot do it either. Details: `quick-automation.md`.
+- **Quick gets two tools, not the app.** It can read new replies and suggest labels. There is no tool to approve, send or review, so a misled agent cannot do it either. Details: `reference/quick-automation.md`.
 - **Access is filtered on the server.** Another person's transaction returns the same answer as one that does not exist.
 - **Nothing stays open silently.** Anything without a clear plan is on the attention list.
 
-Options and costs for each decision: `decision-log.md`.
+Options and costs for each decision: `reference/decision-log.md`.
 
 ### From the brief, and assumed
 
@@ -106,7 +106,7 @@ From the brief: five-day window, three customer wishes (repayment, renewal, more
 API Gateway and Lambda for the workflow, PostgreSQL on RDS with the same unique keys for duplicates, EventBridge for the daily run, SES for email, company SSO for login, and Bedrock with a fixed output format for replies.
 Better: automated, with IAM, logs and monitoring. Worse: more to build and operate. It fits after a pilot shows value.
 
-A full proposal, with where a person is needed, how automation is earned and how success is measured: `production-design.md`. It is a design, not built.
+A full proposal, with where a person is needed, how automation is earned and how success is measured: `reference/production-design.md`. It is a design, not built.
 
 A cheaper alternative to AI: let sales pick repayment, renewal or needs more time, with an optional note. This should be tested with the client first.
 
