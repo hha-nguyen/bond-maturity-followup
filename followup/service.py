@@ -1,11 +1,13 @@
 """Workflow and access rules. The web page and the demo script both go through here."""
 import hashlib
 import json
+import time
 from datetime import datetime, timezone
 
 from .attention import attention_list
 from .data import load_config, load_csv, load_jsonl
 from .replies import parse_output, route, transaction_outcomes
+from .slack import SlackError, SlackUnknown, channel_name
 from .store import Store
 from .transactions import classify
 
@@ -33,6 +35,10 @@ def _content_hash(reminder):
     return _hash(reminder["recipient"], reminder["subject"], reminder["body"])
 
 
+def _slack_text(reminder):
+    return f"{reminder['subject']}\n\n{reminder['body']}\n\nPlease reply in this thread."
+
+
 def draft_text(transaction, sales, reference_date):
     """Fixed template: the ID, date and recipient must be exact."""
     subject = f"[{transaction['transaction_id']}] Customer plan needed before {transaction['maturity_date']}"
@@ -49,9 +55,13 @@ def draft_text(transaction, sales, reference_date):
 
 
 class Service:
-    def __init__(self, db_path, replies_path="data/replies_holdout.jsonl"):
+    def __init__(self, db_path, replies_path="data/replies_holdout.jsonl", slack=None):
         self.store = Store(db_path)
         self.replies_path = replies_path
+        self.slack = slack  # None means simulated sending and replies
+
+    def _address(self, person):
+        return f"#{channel_name(person['sales_id'])}" if self.slack else person["email"]
 
     # ---- source data, read again on every call so a changed rule shows at once
 
@@ -107,14 +117,14 @@ class Service:
                 added = con.execute(
                     "INSERT OR IGNORE INTO reminders (transaction_id, maturity_date, sales_id,"
                     " recipient, subject, body, status) VALUES (?,?,?,?,?,?,'DRAFT')",
-                    (*key, t["sales_id"], person["email"], subject, body)).rowcount
+                    (*key, t["sales_id"], self._address(person), subject, body)).rowcount
                 if added:
                     continue
                 changed = con.execute(
                     "UPDATE reminders SET sales_id=?, recipient=?, subject=?, body=?, status='DRAFT',"
                     " approved_hash=NULL, approved_by=NULL WHERE transaction_id=? AND maturity_date=?"
                     " AND recipient<>? AND status IN ('DRAFT','APPROVED','FAILED')",
-                    (t["sales_id"], person["email"], subject, body, *key, person["email"])).rowcount
+                    (t["sales_id"], self._address(person), subject, body, *key, self._address(person))).rowcount
                 if changed:
                     self._log(con, "SYSTEM", "DRAFT_RESET", t["transaction_id"], "Recipient changed")
 
@@ -148,7 +158,7 @@ class Service:
 
     def edit(self, user, transaction_id, body):
         def change(con, r):
-            if r["status"] in ("SENT", "CANCELLED"):
+            if r["status"] in ("SENDING", "SENT", "CANCELLED"):
                 return False, f"Reminder is {r['status']}."
             if not body.strip():
                 return False, "The text is empty."
@@ -171,50 +181,149 @@ class Service:
 
     def cancel(self, user, transaction_id):
         def change(con, r):
-            if r["status"] in ("SENT", "CANCELLED"):
+            if r["status"] in ("SENDING", "SENT", "CANCELLED"):
                 return False, f"Reminder is {r['status']}."
             con.execute("UPDATE reminders SET status='CANCELLED' WHERE id=?", (r["id"],))
             return True, "Cancelled. Nothing will be sent."
         return self._act(user, transaction_id, "CANCEL", change)
 
     def send(self, user, transaction_id):
-        """SIMULATED: writes to the local deliveries table, never to a real mailbox."""
+        if self.slack:
+            return self._send_slack(user, transaction_id)
         fail_first = self.config()["simulated_fail_first_attempt"]
 
         def change(con, r):
-            if r["status"] == "SENT":
-                return False, "Already sent. No second reminder was created."
-            if r["status"] not in ("APPROVED", "FAILED"):
-                return False, f"Not sent: reminder is {r['status']}, approval is required."
-            if r["approved_hash"] != _content_hash(r):
-                return False, "Not sent: the text differs from the approved version."
+            problem = self._not_sendable(r)
+            if problem:
+                return False, problem
             tried = con.execute("SELECT COUNT(*) FROM deliveries WHERE reminder_id=?",
                                 (r["id"],)).fetchone()[0]
-            failed = r["recipient"] in fail_first and tried == 0
-            result, error = ("FAILED", "Simulated mailbox error") if failed else ("SENT", None)
-            con.execute("INSERT INTO deliveries (reminder_id, at, recipient, subject, body, result,"
-                        " error) VALUES (?,?,?,?,?,?,?)",
-                        (r["id"], _now(), r["recipient"], r["subject"], r["body"], result, error))
-            con.execute("UPDATE reminders SET status=? WHERE id=?", (result, r["id"]))
-            if failed:
+            error = "Simulated mailbox error" if r["recipient"] in fail_first and tried == 0 else None
+            self._record_delivery(con, r, error)
+            if error:
                 return False, f"Delivery to {r['recipient']} failed: {error}. You can retry."
             return True, f"Sent (simulated) to {r['recipient']}."
         return self._act(user, transaction_id, "SEND", change)
 
+    @staticmethod
+    def _not_sendable(r):
+        if r["status"] == "SENT":
+            return "Already sent. No second reminder was created."
+        if r["status"] == "SENDING":
+            return "A send is in progress or its result is unknown. Check Slack before retrying."
+        if r["status"] not in ("APPROVED", "FAILED"):
+            return f"Not sent: reminder is {r['status']}, approval is required."
+        if r["approved_hash"] != _content_hash(r):
+            return "Not sent: the text differs from the approved version."
+        return None
+
+    @staticmethod
+    def _record_delivery(con, r, error, channel=None, thread_ts=None):
+        result = "FAILED" if error else "SENT"
+        con.execute("INSERT INTO deliveries (reminder_id, at, recipient, subject, body, result, error,"
+                    " channel, thread_ts) VALUES (?,?,?,?,?,?,?,?,?)",
+                    (r["id"], _now(), r["recipient"], r["subject"], r["body"], result, error, channel, thread_ts))
+        con.execute("UPDATE reminders SET status=? WHERE id=?", (result, r["id"]))
+
+    def _send_slack(self, user, transaction_id):
+        """Claim first, then post, then record. A crash in between leaves SENDING, never a blind retry."""
+        claimed = {}
+
+        def claim(con, r):
+            problem = self._not_sendable(r)
+            if problem:
+                return False, problem
+            con.execute("UPDATE reminders SET status='SENDING', claimed_at=? WHERE id=?", (time.time(), r["id"]))
+            claimed.update(r)
+            return True, f"Posting to {r['recipient']}."
+        ok, message = self._act(user, transaction_id, "SEND_START", claim)
+        if not ok:
+            return ok, message
+        try:
+            place = self.slack.post(claimed["sales_id"], _slack_text(claimed))
+        except SlackUnknown as error:
+            message = f"Result unknown: {error}. Use Check Slack before retrying."
+            self._audit(user, "SEND_UNKNOWN", transaction_id, message)
+            return False, message
+        except SlackError as error:
+            return self._finish(user, transaction_id, str(error))
+        return self._finish(user, transaction_id, None, *place)
+
+    def _finish(self, user, transaction_id, error, channel=None, thread_ts=None):
+        def change(con, r):
+            if r["status"] != "SENDING":
+                return False, f"Reminder is {r['status']}."
+            self._record_delivery(con, r, error, channel, thread_ts)
+            if error:
+                return False, f"Delivery to {r['recipient']} failed: {error}. You can retry."
+            return True, f"Sent to Slack {r['recipient']}."
+        return self._act(user, transaction_id, "SEND", change)
+
+    def check_slack(self, user, transaction_id):
+        """Settle a send with an unknown result by looking in the channel."""
+        self._require_operations(user)
+        r = self.reminder(user, transaction_id)
+        if not self.slack or not r or r["status"] != "SENDING":
+            return False, "There is no unknown send to check."
+        if time.time() - r["claimed_at"] < 30:
+            return False, "Wait 30 seconds, the message may still arrive."
+        try:
+            place = self.slack.find(r["sales_id"], _slack_text(r), r["claimed_at"] - 5)
+        except (SlackError, SlackUnknown) as error:
+            return False, f"Could not check Slack: {error}. Nothing changed."
+        if place:
+            return self._finish(user, transaction_id, None, *place)
+        return self._finish(user, transaction_id, "not found in the channel")
+
     # ---- replies
+
+    def _sent(self):
+        return self.store.rows(
+            "SELECT r.transaction_id, r.sales_id, d.channel, d.thread_ts FROM reminders r"
+            " JOIN deliveries d ON d.reminder_id=r.id AND d.result='SENT' ORDER BY r.id")
 
     def receive_replies(self, user):
         self._require_operations(user)
+        if self.slack:
+            return self._fetch_slack(user)
         with self.store.write() as con:
             added = con.execute("INSERT OR IGNORE INTO flags VALUES ('replies')").rowcount
             if added:
                 self._log(con, user["id"], "REPLIES_RECEIVED", None, "Simulated inbox loaded")
-        return bool(added), "Simulated replies loaded." if added else "Replies were already loaded."
+        return True, f"{len(self._messages())} simulated replies, only for reminders that were sent."
+
+    def _fetch_slack(self, user):
+        """Read only the threads of our own reminders. All threads are read before anything is saved."""
+        try:
+            threads = [(s, self.slack.replies(s["channel"], s["thread_ts"])) for s in self._sent() if s["thread_ts"]]
+        except (SlackError, SlackUnknown) as error:
+            self._audit(user, "REPLIES_FAILED", None, str(error))
+            return False, f"Could not read Slack: {error}. Earlier replies are kept."
+        with self.store.write() as con:
+            old = {r[0] for r in con.execute("SELECT message_id FROM messages WHERE current=1")}
+            con.execute("UPDATE messages SET current=0")
+            now = set()
+            for s, replies in threads:
+                for m in replies:
+                    # An edited message gets a new ID, so an earlier AI label no longer applies to it.
+                    message_id = f"{s['transaction_id']}-{m['ts']}" + (f"-e{m['edited']}" if m["edited"] else "")
+                    now.add(message_id)
+                    con.execute("INSERT INTO messages VALUES (?,?,?,?,?,?,1)"
+                                " ON CONFLICT (message_id) DO UPDATE SET current=1",
+                                (message_id, s["transaction_id"], s["sales_id"], m["user"], m["sent_at"], m["body"]))
+            message = (f"{len(now)} replies in {len(threads)} Slack threads: {len(now - old)} new or edited, "
+                       f"{len(old - now)} replaced or deleted.")
+            self._log(con, user["id"], "REPLIES_RECEIVED", None, message)
+        return True, message
 
     def _messages(self):
+        """Replies exist only for reminders that were really sent."""
+        if self.slack:
+            return self.store.rows("SELECT * FROM messages WHERE current=1 ORDER BY sent_at, message_id")
         if not self.store.rows("SELECT 1 FROM flags WHERE name='replies'"):
             return []
-        return load_jsonl(self.replies_path)
+        sent = {s["transaction_id"] for s in self._sent()}
+        return [m for m in load_jsonl(self.replies_path) if m["thread_transaction_id"] in sent]
 
     def export_for_quick(self, user):
         """Only IDs and text. No customer names, no sales identity (D15)."""

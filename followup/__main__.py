@@ -1,4 +1,4 @@
-"""python3 -m followup serve | demo | evaluate | export"""
+"""python3 -m followup serve | slack-check | demo | evaluate | export"""
 import argparse
 import csv
 import json
@@ -38,6 +38,8 @@ def main():
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--db", default=str(ROOT / "demo.db"))
     serve.add_argument("--reset", action="store_true", help="start with an empty database")
+    serve.add_argument("--slack", action="store_true", help="use a real Slack workspace")
+    commands.add_parser("slack-check", help="test the Slack token and channels")
     commands.add_parser("demo", help="run the workflow and write evidence/demo-output.md")
     commands.add_parser("evaluate", help="score saved Quick outputs, write evidence/quick-results.md")
     commands.add_parser("export", help="write the input files for Quick")
@@ -49,12 +51,30 @@ def main():
         from .web import make_server
         if args.reset:
             Path(args.db).unlink(missing_ok=True)
-        server = make_server(Service(args.db), args.port)
+        slack = None
+        if args.slack:
+            from .slack import Slack, token_from_env
+            slack = Slack(token_from_env())
+        server = make_server(Service(args.db, slack=slack), args.port)
         print(f"Open http://127.0.0.1:{args.port}  (Ctrl+C to stop)")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+    elif args.command == "slack-check":
+        from .data import load_csv
+        from .slack import Slack, SlackError, SlackUnknown, channel_name, token_from_env
+        slack = Slack(token_from_env())
+        try:
+            print("Workspace:", slack.call("auth.test")["team"])
+        except (SlackError, SlackUnknown) as error:
+            raise SystemExit(f"Slack: {error}")
+        for s in load_csv("data/sales.csv"):
+            try:
+                slack.channel(s["sales_id"])
+                print(f"OK       #{channel_name(s['sales_id'])}  {s['name']}")
+            except (SlackError, SlackUnknown) as error:
+                print(f"MISSING  {s['name']}: {error}")
     elif args.command == "demo":
         from .demo import run
         write("evidence/demo-output.md", run())

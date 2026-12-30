@@ -51,6 +51,11 @@ def run():
             out.append("- Lan tries to send a reminder: refused")
 
         out += ["", "## 5. Replies interpreted by Amazon Quick", ""]
+        for t in s.transactions(ops):
+            if t["decision"] == "INCLUDED" and s.reminder(ops, t["transaction_id"])["status"] == "DRAFT":
+                approve(t["transaction_id"])
+                s.send(ops, t["transaction_id"])
+        out += ["The remaining reminders were approved and sent. T003 was cancelled, so its reply is ignored.", ""]
         s.receive_replies(ops)
         if QUICK_RUN.exists():
             out += [s.import_quick(ops, QUICK_RUN.read_text(encoding="utf-8"))[1], "",

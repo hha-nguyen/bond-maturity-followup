@@ -38,7 +38,7 @@ form.inline{display:inline-block;margin:0 6px 6px 0} .stack{display:grid;gap:8px
 .tag{border-radius:99px;padding:2px 9px;font-size:12px;font-weight:500;background:#eef0f1;white-space:nowrap}
 .high,.NEEDS_REVIEW,.DATA_ISSUE,.OVERDUE,.FAILED{background:var(--rose);color:var(--red)}
 .PROPOSED_PLAN,.SENT,.APPROVED,.INCLUDED{background:var(--mint);color:var(--green)}
-.STILL_OPEN,.DRAFT,.normal,.sim{background:var(--sand);color:var(--amber)}
+.STILL_OPEN,.DRAFT,.SENDING,.normal,.sim{background:var(--sand);color:var(--amber)}
 .item{display:grid;grid-template-columns:1fr auto;gap:0 8px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:7px;background:#fff}
 .item:hover{border-color:#c9cdd1} .item.on{border-color:var(--green);background:var(--mint)} .item small{color:var(--muted);grid-column:1/-1}
 .group{display:flex;justify-content:space-between;font-weight:600;margin:14px 2px 8px} .group span{color:var(--muted);font-weight:400}
@@ -134,12 +134,14 @@ def shell(service, user, path, title, crumb, body, message="", pill="", tools=""
         switch = ('<form method="post" action="/login"><select name="user" aria-label="Simulated login">'
                   f"{options}</select> <button>Switch user</button></form>")
         avatar = f'<div class="avatar">{e("".join(w[0] for w in user["name"].split())[:2])}</div>'
+    label = ("Demo: synthetic data, simulated login, real Slack" if service.slack
+             else "Demo: login, sending and replies are simulated")
     note = f'<div class="msg" role="status">{e(message)}</div>' if message else ""
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             f"<title>{e(title)}</title><style>{CSS}</style><div class='app'><nav class='rail'>"
             f"<div class='logo'>{icon('flow')}</div>{nav}{avatar}</nav><div class='work'><div class='top'>"
             f"<div><small>{e(crumb)}</small><h1>{e(title)}</h1></div>{pill}"
-            f"<div class='right'><span class='tag sim'>Demo: login, sending and replies are simulated</span>{tools}{switch}</div>"
+            f"<div class='right'><span class='tag sim'>{label}</span>{tools}{switch}</div>"
             f"</div>{note}<div class='body'>{body}</div></div></div></html>")
 
 
@@ -193,7 +195,7 @@ def question(text, answer):
     return f'<div class="line"></div><div class="ask">{text}</div><div class="ans">{answer}</div><div class="line"></div>'
 
 
-def flow(t, reminder, deliveries, results, review):
+def flow(t, reminder, deliveries, results, review, live):
     """The path this one transaction has taken so far."""
     line = '<div class="line"></div>'
     out = step(node("", "file", "Source record", f"transactions.csv, record {t['row']}",
@@ -206,13 +208,14 @@ def flow(t, reminder, deliveries, results, review):
                              if person else node("", "check", "Nothing to do", "Code")))
     status = reminder["status"]
     out += step(line + node("", "mail", "Reminder draft", "Template", f"<p>To {e(reminder['recipient'])}</p>"))
-    approved = status in ("APPROVED", "SENT", "FAILED")
+    approved = status in ("APPROVED", "SENDING", "SENT", "FAILED")
     stopped = node("person", "person", "Cancelled", "Person", "<p>Nothing is sent.</p>") if status == "CANCELLED" else ""
     out += step(question("Approved by a person?", "Yes" if approved else "Cancelled" if stopped else "Waiting"), stopped)
     log = "".join(f"<p>{tag(d['result'])} {e(d['error'] or '')}</p>" for d in deliveries)
-    out += step(node("", "send", "Send reminder", "Simulated", log or "<p>Not sent.</p>", state="" if deliveries else "wait"))
+    out += step(node("", "send", "Send reminder", "Slack" if live else "Simulated",
+                    log or ("<p>Result unknown, check Slack.</p>" if status == "SENDING" else "<p>Not sent.</p>"), state="" if deliveries else "wait"))
     if not results:
-        return out + step(line + node("", "chat", "Sales reply", "Simulated inbox", "<p>No reply yet.</p>", state="wait"))
+        return out + step(line + node("", "chat", "Sales reply", "Slack thread" if live else "Simulated inbox", "<p>No reply yet.</p>", state="wait"))
     for r in results:
         suggestion = (f"<p>Evidence: “{e(r['quote'])}”</p>" if r["quote"] else "<p>No valid result for this message.</p>")
         out += step(line + node("", "chat", "Sales reply", e(r["message_id"]), f"<blockquote>{e(r['body'])}</blockquote>")
@@ -246,15 +249,18 @@ def transaction_page(service, user, transaction_id):
         if operations:
             if r["status"] == "DRAFT":
                 panel += button(base + "/approve", "Approve", True, hash=content_hash(r))
-            panel += button(base + "/send", "Send (simulated)", r["status"] in ("APPROVED", "FAILED"))
+            panel += button(base + "/send", "Send to Slack" if service.slack else "Send (simulated)",
+                            r["status"] in ("APPROVED", "FAILED"))
+            if r["status"] == "SENDING":
+                panel += button(base + "/check", "Check Slack", True)
             if r["status"] in ("DRAFT", "APPROVED", "FAILED"):
                 panel += button(base + "/cancel", "Cancel")
-            if r["status"] not in ("SENT", "CANCELLED"):
+            if r["status"] not in ("SENDING", "SENT", "CANCELLED"):
                 panel += (f'<details><summary>Edit text</summary><form class="stack" method="post" action="{base}/edit">'
                           f'<textarea name="body" rows="9" aria-label="Reminder text">{e(r["body"])}</textarea><button>Save text</button></form></details>')
         panel += "</section>"
     if deliveries:
-        panel += "<section><h3>Delivery log (simulated)</h3>" + "".join(
+        panel += "<section><h3>Delivery log</h3>" + "".join(
             f"<p>{tag(d['result'])} {e(d['recipient'])}<br><span class='muted'>{e(d['at'])} {e(d['error'] or '')}</span></p>"
             for d in deliveries) + "</section>"
     if results and operations:
@@ -269,17 +275,19 @@ def transaction_page(service, user, transaction_id):
     tools = "".join(f'<a class="btn" href="/transactions/{quote(ids[i])}">{label}</a>'
                     for i, label in ((at - 1, "Previous"), (at + 1, "Next")) if 0 <= i < len(ids))
     body = (f'<div class="cols">{side_list(data, transaction_id)}<main class="flow">'
-            f"{flow(t, r, deliveries, results, review)}</main><aside class='panel'>{panel}</aside></div>{FILTER_SCRIPT}")
+            f"{flow(t, r, deliveries, results, review, bool(service.slack))}</main><aside class='panel'>{panel}</aside></div>{FILTER_SCRIPT}")
     return transaction_id, "Follow-up", body, tag(t["decision"]), tools
 
 
 def replies_page(service, user):
     items = service.export_for_quick(user)
+    load = button("/replies/receive", "Fetch replies from Slack" if service.slack else "Load simulated replies", True)
     if not items:
-        body = ("<section><h2>No replies yet</h2><p>Load the simulated inbox to continue.</p>"
-                + button("/replies/receive", "Load simulated replies", True) + "</section>")
+        body = ("<section><h2>No replies yet</h2><p>Replies appear only for reminders that were sent.</p>"
+                + load + "</section>")
     else:
         body = (
+            f"<section>{load}</section>"
             "<section><h2>1. Copy this into the Quick agent</h2><p>Manual step. IDs and text only, no customer names.</p>"
             f'<textarea rows="12" readonly aria-label="Input for Quick">{e(json.dumps(items, ensure_ascii=False, indent=1))}</textarea></section>'
             "<section><h2>2. Paste what Quick returned</h2><p>Code checks it first. It cannot approve, send or confirm anything.</p>"
@@ -375,6 +383,7 @@ def make_handler(service):
                     "approve": lambda: service.approve(user, tid, form.get("hash", "")),
                     "cancel": lambda: service.cancel(user, tid),
                     "send": lambda: service.send(user, tid),
+                    "check": lambda: service.check_slack(user, tid),
                     "edit": lambda: service.edit(user, tid, form.get("body", "")),
                     "review": lambda: service.review(user, tid, form.get("decision", ""), form.get("note", "")),
                 }

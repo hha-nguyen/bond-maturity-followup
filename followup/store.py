@@ -11,9 +11,10 @@ CREATE TABLE IF NOT EXISTS reminders (
     recipient TEXT NOT NULL,
     subject TEXT NOT NULL,
     body TEXT NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('DRAFT','APPROVED','CANCELLED','SENT','FAILED')),
+    status TEXT NOT NULL CHECK (status IN ('DRAFT','APPROVED','CANCELLED','SENDING','SENT','FAILED')),
     approved_hash TEXT,
     approved_by TEXT,
+    claimed_at REAL,
     UNIQUE (transaction_id, maturity_date)
 );
 CREATE TABLE IF NOT EXISTS deliveries (
@@ -24,9 +25,15 @@ CREATE TABLE IF NOT EXISTS deliveries (
     subject TEXT NOT NULL,
     body TEXT NOT NULL,
     result TEXT NOT NULL CHECK (result IN ('SENT','FAILED')),
-    error TEXT
+    error TEXT,
+    channel TEXT,
+    thread_ts TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_success ON deliveries(reminder_id) WHERE result = 'SENT';
+CREATE TABLE IF NOT EXISTS messages (
+    message_id TEXT PRIMARY KEY, thread_transaction_id TEXT NOT NULL, from_sales_id TEXT NOT NULL,
+    slack_user TEXT NOT NULL, sent_at TEXT NOT NULL, body TEXT NOT NULL, current INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS imports (
     id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, raw TEXT NOT NULL
 );

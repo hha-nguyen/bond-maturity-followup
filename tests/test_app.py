@@ -28,7 +28,15 @@ class Base(unittest.TestCase):
     def sent(self, tid):
         return [d for d in self.s.deliveries(self.ops, tid) if d["result"] == "SENT"]
 
+    def send_all(self):
+        for t in self.s.transactions(self.ops):
+            if t["decision"] == "INCLUDED":
+                self.approve(t["transaction_id"])
+                self.s.send(self.ops, t["transaction_id"])
+                self.s.send(self.ops, t["transaction_id"])  # T014 fails once
+
     def import_perfect(self):
+        self.send_all()
         self.s.receive_replies(self.ops)
         return self.s.import_quick(self.ops, json.dumps(perfect_output()))
 
@@ -133,27 +141,43 @@ class Access(Base):
 
 
 class QuickOutput(Base):
+    def test_no_reply_before_its_reminder_is_sent(self):
+        self.s.receive_replies(self.ops)
+        self.assertEqual(self.s.export_for_quick(self.ops), [])
+        self.approve("T001")
+        self.s.send(self.ops, "T001")
+        self.assertEqual({m["thread_transaction_id"] for m in self.s.export_for_quick(self.ops)}, {"T001"})
+
     def test_export_has_no_names_or_sales_identity(self):
+        self.send_all()
         self.s.receive_replies(self.ops)
         for item in self.s.export_for_quick(self.ops):
             self.assertEqual(set(item), {"message_id", "thread_transaction_id", "body"})
 
     def test_import_changes_no_reminder(self):
+        self.approve("T002")
+        self.s.send(self.ops, "T002")
         self.approve("T001")
-        before = {t: self.s.reminder(self.ops, t)["status"] for t in ("T001", "T002", "T016")}
-        self.assertTrue(self.import_perfect()[0])
-        self.assertEqual(before, {t: self.s.reminder(self.ops, t)["status"] for t in before})
-        self.assertEqual(self.s.store.rows("SELECT * FROM deliveries"), [])
+        self.s.receive_replies(self.ops)
+        state = lambda: ({t: self.s.reminder(self.ops, t)["status"] for t in ("T001", "T002", "T016")},
+                         self.s.store.rows("SELECT * FROM deliveries"))
+        before = state()
+        self.assertEqual(before[0], {"T001": "APPROVED", "T002": "SENT", "T016": "DRAFT"})
+        self.assertTrue(self.s.import_quick(self.ops, json.dumps(perfect_output()))[0])
+        self.assertEqual(state(), before)
 
     def test_text_that_is_not_json_is_refused(self):
+        self.send_all()
         self.s.receive_replies(self.ops)
         self.assertFalse(self.s.import_quick(self.ops, "Sure! Here is the result")[0])
 
     def test_json_inside_a_code_fence_is_accepted(self):
+        self.send_all()
         self.s.receive_replies(self.ops)
         self.assertTrue(self.s.import_quick(self.ops, "```json\n[]\n```")[0])
 
     def test_before_import_every_reply_needs_a_person(self):
+        self.send_all()
         self.s.receive_replies(self.ops)
         self.assertEqual({t["outcome"] for t in self.s.overview(self.ops)["transactions"] if t["outcome"]},
                          {"NEEDS_REVIEW"})
