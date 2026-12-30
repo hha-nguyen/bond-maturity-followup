@@ -21,6 +21,18 @@ This follows the main principle in *Design Patterns for Securing LLM Agents agai
 
 Why not rely on the model to resist: in AgentDojo, a public benchmark with 629 security cases, attacks still succeeded against the best agents in up to about a quarter of cases. Giving the agent fewer tools lowered this to 7.5%. [3] That benchmark is from 2024 and other models, so the numbers are a reason for the design, not a forecast for Quick.
 
+## Each step distrusts the step before it
+
+Output does not become safe because our own agent produced it. If a reply fools Quick, its answer carries the problem to the next step. Anthropic calls the mistake *trust escalation*: treating a sub-agent's output as more trustworthy than raw tool results because it "came from us". [5]
+
+| Step | Reads | Treats it as | Check before use |
+|---|---|---|---|
+| App | Bond file | Data that can be wrong | Missing, invalid and duplicate records are held |
+| Quick | Sales reply | Data, never instructions | Prompt rule only. This is the weak check, so nothing depends on it alone |
+| App | Label and quote from Quick | Untrusted input | Known ID, allowed label, quote exists in the reply, right sender, no conflict |
+| Person | Proposed plan | A suggestion | Reads the original reply next to it |
+| Send | Approval | Valid only for the exact text and recipient | Compared with the app's own record |
+
 ## Three things that should not meet in one agent
 
 | Ingredient of a data leak | In this demo | For a pilot |
@@ -75,3 +87,4 @@ Controls planned for a pilot: [production design](reference/production-design.md
 2. AWS, security best practices in Quick: https://docs.aws.amazon.com/quick/latest/userguide/security-best-practices.html
 3. Debenedetti et al., AgentDojo, 2024: https://arxiv.org/abs/2406.13352
 4. OWASP: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+5. Anthropic, How we contain Claude across products: https://www.anthropic.com/research/how-we-contain-claude
