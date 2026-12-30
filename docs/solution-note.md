@@ -18,7 +18,7 @@ Out of scope: real email, real login, second reminders, business-day calendars, 
 
 ### Data flow
 
-Drawing for the demo: `system-flow.png` (editable: `system-flow.excalidraw`).
+Architecture: `architecture.png` (editable: `architecture.excalidraw`). One transaction step by step: `system-flow.png` (editable: `system-flow.excalidraw`).
 
 ```
 transactions.csv, sales.csv
