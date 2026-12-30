@@ -1,0 +1,86 @@
+[
+  {
+    "message_id": "F01",
+    "transaction_id": "T001",
+    "label": "renewal",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "F02",
+    "transaction_id": "T002",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  },
+  {
+    "message_id": "F03",
+    "transaction_id": "T003",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  },
+  {
+    "message_id": "F04",
+    "transaction_id": "T006",
+    "label": "repayment",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "F05",
+    "transaction_id": "T001",
+    "label": "renewal",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "TRANSACTION_NOT_IN_MESSAGE"
+  },
+  {
+    "message_id": "F06",
+    "transaction_id": "T001",
+    "label": "renewal",
+    "outcome": "PROPOSED_PLAN",
+    "review_reason": null
+  },
+  {
+    "message_id": "F06",
+    "transaction_id": "T002",
+    "label": "more_time",
+    "outcome": "STILL_OPEN",
+    "review_reason": null
+  },
+  {
+    "message_id": "F06",
+    "transaction_id": "T003",
+    "label": "repayment",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "SENDER_NOT_ASSIGNED"
+  },
+  {
+    "message_id": "F07",
+    "transaction_id": "T014",
+    "label": "acknowledged",
+    "outcome": "STILL_OPEN",
+    "review_reason": null
+  },
+  {
+    "message_id": "F08",
+    "transaction_id": "T015",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  },
+  {
+    "message_id": "F09",
+    "transaction_id": "T016",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  },
+  {
+    "message_id": "F10",
+    "transaction_id": "T007",
+    "label": "unclear",
+    "outcome": "NEEDS_REVIEW",
+    "review_reason": "UNCLEAR"
+  }
+]

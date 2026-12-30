@@ -101,3 +101,7 @@ Per label, all runs:
 | H10 | T002 | Quick recap: T001 renew as agreed, T002 is repayment. | repayment | repayment | repayment | repayment | T002 is repayment | PASS |
 | H11 | T014 | Khách muốn tất toán, không gia hạn nữa chị nhé. | repayment | repayment | repayment | repayment | Khách muốn tất toán, không gia hạn nữa | PASS |
 | H12 | T007 | She wants to renew half and take the rest in cash. | unclear | unclear | unclear | unclear | She wants to renew half and take the rest in cash. | PASS |
+
+## fresh set
+
+Status: NOT RUN

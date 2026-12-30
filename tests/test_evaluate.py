@@ -27,6 +27,14 @@ class Evaluate(unittest.TestCase):
         rows, _ = score("holdout", json.dumps(output))
         self.assertFalse(all(r["correct"] for r in rows))
 
+    def test_wrong_transaction_is_reported_as_a_plan_and_a_gap(self):
+        # F05 is about T001 but names T002.
+        rows, _ = score("fresh", json.dumps([{"message_id": "F05", "transaction_id": "T002", "label": "renewal",
+                                              "quote": "she wants to renew"}]))
+        f05 = {r["transaction_id"]: r for r in rows if r["message_id"] == "F05"}
+        self.assertTrue(f05["T002"]["gate_violation"])
+        self.assertFalse(f05["T001"]["correct"])
+
     def test_guess_reported_as_a_plan_breaks_the_gate(self):
         output = perfect_output()
         next(o for o in output if o["message_id"] == "H05")["label"] = "renewal"
