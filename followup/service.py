@@ -2,10 +2,10 @@
 import hashlib
 import json
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .attention import attention_list
-from .data import load_config, load_csv, load_jsonl
+from .data import load_config, load_csv, load_json, load_jsonl
 from .replies import FIELDS, parse_output, route, transaction_outcomes
 from .slack import SlackError, SlackUnknown, channel_name
 from .store import Store
@@ -13,6 +13,7 @@ from .transactions import classify
 
 OPERATIONS = {"id": "OPS", "name": "Operations", "role": "operations"}
 QUICK = {"id": "QUICK", "name": "Amazon Quick", "role": "reader"}  # Not in users(), so nobody can log in as it.
+RECORDED_RUN = "quick/runs/holdout-1.json"  # What Quick really returned for the sample replies.
 REVIEW_DECISIONS = ("repayment", "renewal", "follow_up")
 
 
@@ -329,10 +330,51 @@ class Service:
         """Replies exist only for reminders that were really sent."""
         if self.slack:
             return self.store.rows("SELECT * FROM messages WHERE current=1 ORDER BY sent_at, message_id")
-        if not self.store.rows("SELECT 1 FROM flags WHERE name='replies'"):
-            return []
         sent = {s["transaction_id"] for s in self._sent()}
-        return [m for m in load_jsonl(self.replies_path) if m["thread_transaction_id"] in sent]
+        samples = load_jsonl(self.replies_path) if self.store.rows("SELECT 1 FROM flags WHERE name='replies'") else []
+        typed = self.store.rows("SELECT * FROM messages WHERE current=1 AND slack_user='chat' ORDER BY sent_at")
+        return [m for m in samples + typed if m["thread_transaction_id"] in sent]
+
+    def can_reply(self, user, transaction_id):
+        """The built-in chat: the assigned sales person, after the reminder was sent. Slack mode uses Slack."""
+        self.transaction(user, transaction_id)
+        return (not self.slack and user["role"] == "sales"
+                and any(s["transaction_id"] == transaction_id and s["sales_id"] == user["id"] for s in self._sent()))
+
+    def post_reply(self, user, transaction_id, body):
+        """Store a reply typed in the built-in chat. It is data to interpret, like any other reply."""
+        if not self.can_reply(user, transaction_id):
+            self._audit(user, "REPLY_BLOCKED", transaction_id, "Chat is closed")
+            return False, "Only the assigned sales person can reply here, after the reminder was sent."
+        body = body.replace("\r\n", "\n").strip()
+        if not body or len(body) > 2000:
+            return False, "Write a reply of 1 to 2000 characters."
+        with self.store.write() as con:
+            n = con.execute("SELECT COUNT(*) FROM messages WHERE slack_user='chat'").fetchone()[0] + 1
+            # Demo clock: after the sample replies, in the order typed.
+            at = datetime.fromisoformat(f"{self.config()['reference_date']}T12:00:00+07:00") + timedelta(minutes=n)
+            con.execute("INSERT INTO messages VALUES (?,?,?,'chat',?,?,1)",
+                        (f"{transaction_id}-chat-{n}", transaction_id, user["id"], at.isoformat(), body))
+            self._log(con, user["id"], "REPLY", transaction_id, f"Chat reply {transaction_id}-chat-{n}")
+        return True, "Reply sent to operations."
+
+    def use_recorded_labels(self, user):
+        """Replay a saved Quick run, so the demo works without a Quick account. Typed replies get no label."""
+        self._require_operations(user)
+        if self.slack:
+            return False, "Recorded answers belong to the sample replies, not to Slack."
+        known = {m["message_id"] for m in self._messages()}
+        with self.store.write() as con:
+            saved = self._latest_output(con)
+            done = {i["message_id"] for i in saved}
+            new = [i for i in load_json(RECORDED_RUN) if i["message_id"] in known - done]
+            if not new:
+                return False, "No sample reply is waiting for a recorded answer. Load the sample replies first."
+            con.execute("INSERT INTO imports (at, actor, raw) VALUES (?,?,?)",
+                        (_now(), user["id"], json.dumps(saved + new, ensure_ascii=False)))
+            message = f"{len({i['message_id'] for i in new})} sample replies labelled from a recorded Quick run (2026-12-30)."
+            self._log(con, user["id"], "IMPORT_RECORDED", None, message)
+        return True, message
 
     def export_for_quick(self, user):
         """Only IDs and text. No customer names, no sales identity (D15)."""

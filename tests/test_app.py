@@ -240,6 +240,48 @@ class QuickOutput(Base):
             self.assertIn("T002", [a["transaction_id"] for a in data["attention"]])
 
 
+class Chat(Base):
+    """The built-in chat: the whole demo without Slack or Quick."""
+    def setUp(self):
+        super().setUp()
+        self.lan = self.users["S01"]
+
+    def test_only_the_assigned_sales_person_can_reply_after_sending(self):
+        self.assertFalse(self.s.post_reply(self.lan, "T001", "She wants to renew.")[0])
+        self.approve("T001")
+        self.s.send(self.ops, "T001")
+        self.assertTrue(self.s.post_reply(self.lan, "T001", "She wants to renew.")[0])
+        self.assertFalse(self.s.post_reply(self.ops, "T001", "Renewal.")[0])
+        with self.assertRaises(NotFound):
+            self.s.post_reply(self.users["S03"], "T001", "Renewal.")
+        self.assertFalse(self.s.post_reply(self.lan, "T001", "  ")[0])
+        self.assertEqual([r["body"] for r in self.s.replies(self.ops, "T001")], ["She wants to renew."])
+
+    def test_typed_reply_waits_for_a_person_until_quick_labels_it(self):
+        self.approve("T001")
+        self.s.send(self.ops, "T001")
+        self.s.post_reply(self.lan, "T001", "She wants to renew.")
+        outcome = lambda: self.s.replies(self.ops, "T001")[0]["outcome"]
+        self.assertEqual(outcome(), "NEEDS_REVIEW")
+        item = self.s.export_for_quick(self.ops)[0]
+        self.s.import_quick(self.ops, json.dumps([{"message_id": item["message_id"], "transaction_id": "T001",
+                                                   "label": "renewal", "quote": "wants to renew"}]))
+        self.assertEqual(outcome(), "PROPOSED_PLAN")
+
+    def test_recorded_answers_label_the_samples_and_a_later_reply_reopens(self):
+        self.send_all()
+        self.assertFalse(self.s.use_recorded_labels(self.ops)[0])
+        self.s.receive_replies(self.ops)
+        self.assertTrue(self.s.use_recorded_labels(self.ops)[0])
+        self.assertFalse(self.s.use_recorded_labels(self.ops)[0])
+        case = lambda: next(t["outcome"] for t in self.s.overview(self.ops)["transactions"] if t["transaction_id"] == "T001")
+        self.assertEqual(case(), "PROPOSED_PLAN")
+        self.s.post_reply(self.lan, "T001", "Wait, she changed her mind.")
+        self.assertEqual(case(), "NEEDS_REVIEW")
+        with self.assertRaises(Forbidden):
+            self.s.use_recorded_labels(self.lan)
+
+
 class Http(Base):
     def setUp(self):
         super().setUp()
@@ -290,6 +332,14 @@ class Http(Base):
     def test_cross_site_post_is_refused(self):
         self.assertEqual(self.call("POST", "/transactions/T001/cancel", "OPS",
                                    headers={"Origin": "http://evil.example"})[0], 403)
+
+    def test_chat_form_and_escaping(self):
+        self.approve("T001")
+        self.s.send(self.ops, "T001")
+        self.assertIn("/transactions/T001/reply", self.call("GET", "/transactions/T001", "S01")[1])
+        self.assertNotIn("/transactions/T001/reply", self.call("GET", "/transactions/T001", "OPS")[1])
+        self.assertEqual(self.call("POST", "/transactions/T001/reply", "S01", {"body": "<script>alert(1)</script>"})[0], 303)
+        self.assertNotIn("<script>alert", self.call("GET", "/transactions/T001", "OPS")[1])
 
     def test_message_text_is_escaped(self):
         self.s.edit(self.ops, "T001", "<script>alert(1)</script>")

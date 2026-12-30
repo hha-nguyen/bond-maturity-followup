@@ -248,6 +248,24 @@ def flow(t, reminder, deliveries, results, review, live):
     return out
 
 
+def conversation(service, user, transaction_id, deliveries, results):
+    """The built-in chat, used when Slack is off: the sent reminder and the replies to it."""
+    sent = [d for d in deliveries if d["result"] == "SENT"]
+    if service.slack or not sent:
+        return ""
+    names = {k: u["name"] for k, u in service.users().items()}
+    out = f"<section><h3>Conversation (simulated chat)</h3><p><b>Operations</b></p><pre>{e(sent[-1]['body'])}</pre>"
+    for r in {r["message_id"]: r for r in results}.values():
+        out += f"<p><b>{e(names.get(r['from_sales_id'], r['from_sales_id']))}</b></p><blockquote>{e(r['body'])}</blockquote>"
+    if service.can_reply(user, transaction_id):
+        out += (f'<form class="stack" method="post" action="/transactions/{quote(transaction_id)}/reply">'
+                '<textarea name="body" rows="3" maxlength="2000" required aria-label="Your reply" placeholder="What did the customer say?"></textarea>'
+                '<button class="main">Reply</button></form>')
+    elif user["role"] == "operations":
+        out += "<p class='muted'>To answer as sales, switch user at the top right.</p>"
+    return out + "</section>"
+
+
 def transaction_page(service, user, transaction_id):
     t = service.transaction(user, transaction_id)
     operations, base = user["role"] == "operations", f"/transactions/{quote(transaction_id)}"
@@ -261,6 +279,7 @@ def transaction_page(service, user, transaction_id):
     panel = ("<section><h3>Transaction</h3>"
              f"<p><b>{e(t['customer_name'])}</b><br>{e(t['bond_code'])}</p>"
              f"<p>Maturity: {e(t['maturity_date'] or 'missing')}<br>Sales: {e(t['sales_id'] or 'none')}</p></section>")
+    panel += conversation(service, user, transaction_id, deliveries, results)
     if r:
         panel += (f"<section><h3>Reminder {tag(r['status'])}</h3><p>To: {e(r['recipient'])}<br>Subject: {e(r['subject'])}</p>"
                   f"<pre>{e(r['body'])}</pre>")
@@ -300,7 +319,11 @@ def transaction_page(service, user, transaction_id):
 
 def replies_page(service, user, live=False):
     items = service.export_for_quick(user)
-    load = button("/replies/receive", "Fetch replies from Slack" if service.slack else "Load simulated replies", True)
+    load = button("/replies/receive", "Fetch replies from Slack" if service.slack else "Load sample replies", True)
+    if not service.slack:
+        load += button("/replies/recorded", "Use recorded Quick answers")
+        load += ("<p>No Quick account needed: the recorded answers are what Quick really returned for the sample replies on 2026-12-30. "
+                 "A reply typed in the chat has no recorded answer. It waits for a person, or for Quick through the steps below.</p>")
     if not items:
         body = ("<section><h2>No replies yet</h2><p>Replies appear only for reminders that were sent.</p>"
                 + load + "</section>")
@@ -404,6 +427,8 @@ def make_handler(service, live=False):
             parts = path.strip("/").split("/")
             if path == "/replies/receive":
                 return self._go("/replies", service.receive_replies(user)[1])
+            if path == "/replies/recorded":
+                return self._go("/replies", service.use_recorded_labels(user)[1])
             if path == "/replies/import":
                 return self._go("/replies", service.import_quick(user, form.get("raw", ""))[1])
             if len(parts) == 3 and parts[0] == "transactions":
@@ -418,6 +443,7 @@ def make_handler(service, live=False):
                     "cancel": lambda: service.cancel(user, tid),
                     "send": lambda: service.send(user, tid),
                     "check": lambda: service.check_slack(user, tid),
+                    "reply": lambda: service.post_reply(user, tid, form.get("body", "")),
                     "edit": lambda: service.edit(user, tid, form.get("body", "")),
                     "review": lambda: service.review(user, tid, form.get("decision", ""), form.get("note", ""), form.get("seen", "")),
                 }
