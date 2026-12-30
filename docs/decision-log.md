@@ -27,6 +27,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D17 | Every edge case alerts a person, with two priority levels | Accepted |
 | D18 | Tie approval to the exact text and recipient | Proposed |
 | D19 | Real sending and replies through Slack, simulated mode kept | Accepted |
+| D20 | Do not send relative dates to Quick; code states the date | Proposed |
 
 ## Details
 
@@ -152,3 +153,10 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Also fixes a flaw: replies used to appear for reminders that were never sent.
 - Cost: one secret to protect, one more failure mode (unknown result), and more code to explain. Simulated mode stays, so a reviewer can run everything without Slack.
 - Say it: "If Slack does not answer, we do not guess. We check the channel before sending again."
+
+### D20. No relative dates in questions to Quick
+- Found on 2026-12-30: "mature today" was answered with the real date, even when the file stated its reference date.
+- Options: tell Quick the date in the instructions, or state the date in every question.
+- Why: the date is a business rule, and rules belong to code (D6).
+- Cost: free questions typed by operations can still contain "today". A pilot needs a prepared question list or a check.
+- Say it: "Quick wasn't wrong about the calendar. My question was unclear, so now the date is always explicit."

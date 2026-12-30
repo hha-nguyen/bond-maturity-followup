@@ -7,10 +7,10 @@
 - Server-side access per sales person
 - Slack mode: checked with automated tests and a fake client, plus one manual run in a real demo workspace (T001 sent and answered, T014 failed). Unknown results after a timeout: only tested with the fake client
 - Import and checking of Quick output, human review, attention list, audit log
+- Amazon Quick reading replies: 39 of 39 on a small synthetic set. Questions over the list: 4 of 5, see `../evidence/quick-questions.md`
 
 ## Incomplete or not tested
 
-- Amazon Quick runs: see the status in `../evidence/quick-results.md` and `../evidence/quick-questions.md`
 - Access inside Quick (Spaces, sharing): not run, it needs a second Quick identity
 - Quick API integration: not built, transfer is manual
 - Real login, email, Slack user mapping, monitoring, backups: not built

@@ -18,6 +18,8 @@ Out of scope: real email, real login, second reminders, business-day calendars, 
 
 ### Data flow
 
+Drawing for the demo: `system-flow.png` (editable: `system-flow.excalidraw`).
+
 ```
 transactions.csv, sales.csv
         |
@@ -99,12 +101,17 @@ A cheaper alternative to AI: let sales pick repayment, renewal or needs more tim
 ## Result
 
 - Code: see `../evidence/test-evidence.md`.
-- Quick: see `../evidence/quick-results.md`. If it says NOT RUN, there is no claim about Quick's quality.
+- Quick reading replies, 2026-12-30: 39 of 39 labels correct on the held-out set (12 messages, 13 labels, three runs). No unclear reply was shown as a plan. Details: `../evidence/quick-results.md`.
+- Quick answering questions over the list: 4 of 5 correct. It read "today" as the real date instead of the demo date. Details: `../evidence/quick-questions.md`.
+
+Measured: the numbers above. Expected but not measured: less time spent on the list and fewer missed transactions. A pilot has to measure both.
 
 These results show that the workflow and controls behave as designed on synthetic examples. They do not show savings, accuracy on real replies, or production readiness.
 
 ## Known limits
 
+- Quick keeps its built-in tools and has no setting for memory between chats. The instructions tell the agent to use only the input, but code cannot enforce that inside Quick.
+- Do not ask Quick relative dates such as "today" (D20).
 - A valid quote can still be misread. Code catches invented evidence, not wrong understanding.
 - Sales may misreport what the customer said. The system cannot see that.
 - 24 test replies written by the same author as the labels is a small and friendly sample.
