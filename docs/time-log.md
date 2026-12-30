@@ -15,3 +15,4 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | 2026-12-30 | Quick agent, dev and holdout runs, grounded questions, export fix | 14:05 | 14:24 | Yes |
 | 2026-12-30 | Automatic mode: MCP tools, Quick connector and schedule, scoring, three AI reviews, fixes | 20:33 | 21:12 | Yes |
 | 2026-12-30 | Ten harder messages: labels, scoring, one run | 21:22 | 21:30 | Yes |
+| 2026-12-30 | Architecture diagrams, production design, security and architecture reviews, fixes | 21:35 | 22:04 | Yes |
