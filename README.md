@@ -18,7 +18,7 @@ All data is synthetic. Login is simulated. Sending and replies are simulated by 
 
 Quick calls the app, never the other way round. It has two tools: read new replies and submit labels. It has no tool to approve or send.
 
-The diagram shows the full set-up with Slack and Quick. The default command below needs neither.
+The diagram shows the full set-up with Slack and Quick. The default command below needs neither: a built-in chat replaces Slack, and recorded answers replace the live Quick call.
 
 ## Run
 
@@ -30,6 +30,17 @@ python3 -m followup serve --reset      # web page at http://127.0.0.1:8080
 python3 -m followup demo               # full workflow, writes evidence/demo-output.md
 python3 -m followup evaluate           # scores saved Quick outputs, writes evidence/quick-results.md
 ```
+
+### Try the whole flow in the browser
+
+Nothing to set up: no Slack, no Quick account. After `serve --reset`, open the page and choose Operations.
+
+1. Open T001, read the reminder, press **Approve and send**. Try sending again: there is no second reminder.
+2. Switch user to Lan Tran, open T001 and answer in the **Conversation** box. Lan cannot open T006, it belongs to Hoa.
+3. Switch back to Operations. The typed reply waits for a person, because no AI has read it. Save a review.
+4. Send T002, T006 or T007 too. Then on **Replies**, press **Load sample replies** and **Use recorded Quick answers**. These are the answers Quick really returned on 2026-12-30.
+
+To have Quick read your own typed reply, copy the input from the Replies page into the agent and paste its answer back. See [quick/README.md](quick/README.md).
 
 Optional, with your own accounts:
 
@@ -44,7 +55,7 @@ Reproducing the Quick part: [quick/README.md](quick/README.md).
 
 | Check | Result |
 |---|---|
-| Code | 84 of 84 tests pass |
+| Code | 88 of 88 tests pass |
 | Quick reads replies, held-out set | 12 of 12 messages, same labels in three runs |
 | Quick reads replies, harder set | 10 of 10 messages, one run |
 | Quick answers questions over the list | 4 of 5. It read "today" as the real date |

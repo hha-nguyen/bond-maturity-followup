@@ -96,7 +96,8 @@ From the brief: five-day window, three customer wishes (repayment, renewal, more
 |---|---|
 | Transactions, customers, sales staff, replies | Synthetic |
 | Login | Simulated: the user is picked from a list, there is no password |
-| Sending and replies | Simulated by default. Real Slack demo workspace with `--slack` |
+| Sending and replies | Simulated by default: a built-in chat plus sample replies. Real Slack demo workspace with `--slack` |
+| Quick labels without a Quick account | Replayed from a saved real run, sample replies only. A typed reply goes to a person until Quick reads it |
 | Mailbox failure for one address | Simulated, first attempt only |
 | Moving data to and from Quick | Automatic with `--quick`: two MCP tools and a 15-minute schedule in Quick. The tunnel to a laptop is for the demo only. Copy and paste is the fallback |
 

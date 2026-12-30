@@ -24,6 +24,9 @@ Full log: `code-tests.txt`. Run again with `python3 -m unittest`.
 | D9 | An old answer does not settle a new maturity date | T001 answered, date moved, new reminder sent | T001 waits for an answer again | As expected, PASS. Failed before the fix on 2026-12-30 | `test_old_answer_does_not_settle_a_new_maturity_date` |
 | D7 | The operations page answers only on this laptop | Request with another host name | 403, no customer data | As expected, PASS | `test_page_answers_only_on_this_laptop` |
 | R1 | Rule change: 5 to 7 days | `window_days` 7 | Only T004 is added | As expected, PASS | `test_changing_window_to_seven_adds_only_t004` |
+| D23, R10 | Built-in chat: who may reply | Lan before and after sending, Hoa and Operations on T001 | Only Lan, only after sending | As expected, PASS | `test_only_the_assigned_sales_person_can_reply_after_sending`, `test_chat_form_and_escaping` |
+| D23, R9 | A typed reply is never labelled without Quick | A reply typed in the chat, then a label imported | Goes to a person, then a proposed plan | As expected, PASS | `test_typed_reply_waits_for_a_person_until_quick_labels_it` |
+| D23 | Recorded Quick answers | Sample replies, then a new typed reply | Plan shown, then reopened by the new reply | As expected, PASS | `test_recorded_answers_label_the_samples_and_a_later_reply_reopens` |
 | D19 | Slack: no duplicate when the result is unknown | Timeout while posting | Retry blocked until the channel was checked | As expected, PASS (fake Slack client) | `test_unknown_result_blocks_retry_until_checked`, `test_unknown_result_not_found_in_slack_can_be_retried` |
 | D19 | No reply before its reminder is sent | Load replies first, then send T001 | Empty, then T001 only | As expected, PASS | `test_no_reply_before_its_reminder_is_sent` |
 | D19 | An edited reply loses its AI label | Reply edited after import | Goes to a person | As expected, PASS (fake Slack client) | `test_edited_reply_loses_its_label` |

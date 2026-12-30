@@ -1,3 +1,16 @@
+# Amazon Quick: configuration and prompts
+
+Quick has no source code to submit. It is configured in its web page, so this folder holds everything needed to set it up again.
+
+| Part | Setting | File |
+|---|---|---|
+| Agent `Bond reply reader` (manual) | No sources, web search off | `agent_instructions.md` |
+| Agent `Bond reply worker` (automatic) | Tools `get_new_replies` and `submit_labels` only | `agent_instructions_auto.md` |
+| Connector `Bond follow-up tools` | Model Context Protocol, service authentication | `../docs/quick-automation.md`, code in `../followup/mcp.py` |
+| Schedule | Every 15 minutes, every day, this connector only | `../docs/quick-automation.md` |
+| Questions over the list | Default agent, web search off, `input/snapshot.csv` attached | `questions.md` |
+| Actual answers | Saved unedited | `runs/`, `../evidence/quick-questions.md` |
+
 # Running Amazon Quick (manual)
 
 1. In Quick: Customize > Agents > Create > From chat > Create from scratch. Ask for an agent named `Bond reply reader` that uses `agent_instructions.md` word for word, with no sources and no web search. Then open Edit and compare the saved instructions with the file. The runs here used the draft version.

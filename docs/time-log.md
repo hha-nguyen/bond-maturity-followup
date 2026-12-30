@@ -18,5 +18,6 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | 2026-12-30 | Architecture diagrams, production design, security and architecture reviews, fixes | 21:35 | 22:04 | Yes |
 | 2026-12-31 | Shorter-window fix with a test | about 00:08 | 00:12 | Yes |
 | 2026-12-31 | Requirements check, diagram and document updates | 00:22 | 00:26 | Yes |
+| 2026-12-31 | Built-in chat, recorded Quick answers, tests, documents | 00:45 | 00:48 | Yes |
 
 The end minus start times of the counted rows are the assistant working. The candidate's own review and decision time was not timed. The candidate's estimate is that the total stayed within four hours.

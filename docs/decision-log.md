@@ -30,6 +30,7 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 | D20 | Do not send relative dates to Quick; code states the date | Accepted |
 | D21 | Quick calls the app through two MCP tools on a schedule; copy and paste becomes the fallback | Accepted, replaces D3 |
 | D22 | PostgreSQL, not DynamoDB, in the production proposal | Accepted, proposed by the candidate |
+| D23 | A built-in chat as the default, so a reviewer needs no set-up | Accepted, proposed by the candidate |
 
 ## Details
 
@@ -163,3 +164,10 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 - Cost: instance size, failover and connections have to be managed.
 - Would change if: queries are few and fixed (DynamoDB), or the load is much larger (Aurora).
 - The audit log goes to S3 with Object Lock, because it is only added to and must not change.
+
+### D23. Built-in chat for reviewers
+- Proposed by the candidate: another engineer should be able to run everything without setting up Slack.
+- Options: Slack only, sample replies only, or a small chat in the page.
+- Why: sales can type any reply, and approval, access and review can be tried in one browser. Slack stays as an option that shows a real integration.
+- Quick cannot be simulated honestly. Sample replies use a recorded real run. A typed reply gets no invented label and goes to a person.
+- Cost: one more way for replies to enter the system. It uses the same checks.

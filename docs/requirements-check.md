@@ -38,7 +38,7 @@ Every request in the brief, and where to find it. Status: Done, Partly, or Not d
 
 | Brief | Status | Where |
 |---|---|---|
-| Implementation, data, dependencies, run instructions | Done, run from a clean clone | `README.md` |
+| Implementation, data, dependencies, run instructions | Done, run from a clean clone. No accounts needed for the default flow | `README.md` |
 | Quick configuration and prompts, no secrets | Done | `quick/`, `quick-automation.md` |
 | Solution note with data-flow diagram, decisions, simulated steps, limits | Done | `solution-note.md` |
 | Test evidence with inputs, expected, actual, status; code and Quick separate | Done, one Quick question failed and is reported | `evidence/` |

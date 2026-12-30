@@ -2,6 +2,10 @@ test_direct_access_to_another_sales_transaction_is_refused (tests.test_app.Acces
 test_duplicate_id_is_hidden_from_sales (tests.test_app.Access.test_duplicate_id_is_hidden_from_sales) ... ok
 test_sales_cannot_act_even_on_own_transaction (tests.test_app.Access.test_sales_cannot_act_even_on_own_transaction) ... ok
 test_sales_list_contains_only_own_transactions (tests.test_app.Access.test_sales_list_contains_only_own_transactions) ... ok
+test_only_the_assigned_sales_person_can_reply_after_sending (tests.test_app.Chat.test_only_the_assigned_sales_person_can_reply_after_sending) ... ok
+test_recorded_answers_label_the_samples_and_a_later_reply_reopens (tests.test_app.Chat.test_recorded_answers_label_the_samples_and_a_later_reply_reopens) ... ok
+test_typed_reply_waits_for_a_person_until_quick_labels_it (tests.test_app.Chat.test_typed_reply_waits_for_a_person_until_quick_labels_it) ... ok
+test_chat_form_and_escaping (tests.test_app.Http.test_chat_form_and_escaping) ... ok
 test_cross_site_post_is_refused (tests.test_app.Http.test_cross_site_post_is_refused) ... ok
 test_first_page_offers_every_user (tests.test_app.Http.test_first_page_offers_every_user) ... ok
 test_message_text_is_escaped (tests.test_app.Http.test_message_text_is_escaped) ... ok
@@ -84,6 +88,6 @@ test_unknown_result_blocks_retry_until_checked (tests.test_slack.SlackFlow.test_
 test_unknown_result_not_found_in_slack_can_be_retried (tests.test_slack.SlackFlow.test_unknown_result_not_found_in_slack_can_be_retried) ... ok
 
 ----------------------------------------------------------------------
-Ran 84 tests in 7.507s
+Ran 88 tests in 8.044s
 
 OK
