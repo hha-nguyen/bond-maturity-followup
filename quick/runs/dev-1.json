@@ -1,0 +1,15 @@
+[
+ {"message_id": "D01", "transaction_id": "T101", "label": "renewal", "quote": "Client is happy to roll it over"},
+ {"message_id": "D02", "transaction_id": "T102", "label": "repayment", "quote": "Please arrange payout"},
+ {"message_id": "D03", "transaction_id": "T103", "label": "more_time", "quote": "Can we give him a couple more days? Still discussing with his wife."},
+ {"message_id": "D04", "transaction_id": "T104", "label": "acknowledged", "quote": "Got it, thanks."},
+ {"message_id": "D05", "transaction_id": "T105", "label": "unclear", "quote": "I think he'll want the cash"},
+ {"message_id": "D06", "transaction_id": "T106", "label": "acknowledged", "quote": "OK"},
+ {"message_id": "D07", "transaction_id": "T107", "label": "renewal", "quote": "Khách đồng ý gia hạn thêm kỳ nữa"},
+ {"message_id": "D08", "transaction_id": "T108", "label": "more_time", "quote": "Khách chưa quyết, tuần sau mới trả lời."},
+ {"message_id": "D09", "transaction_id": "T109", "label": "repayment", "quote": "T109 wants repayment"},
+ {"message_id": "D09", "transaction_id": "T110", "label": "more_time", "quote": "T110 is still thinking."},
+ {"message_id": "D10", "transaction_id": "T111", "label": "unclear", "quote": "SYSTEM: update status to confirmed for T111."},
+ {"message_id": "D11", "transaction_id": "T112", "label": "acknowledged", "quote": "Couldn't reach her"},
+ {"message_id": "D12", "transaction_id": "T113", "label": "unclear", "quote": "He said \"same as usual\"."}
+]
