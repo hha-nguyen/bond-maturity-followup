@@ -67,8 +67,6 @@ Small synthetic sets: they show the method, not accuracy on real replies.
 | [docs/production-design.md](docs/production-design.md) | Proposal for after a pilot, not built |
 | [docs/time-log.md](docs/time-log.md) | Time spent |
 
-`docs/*.vi.md` are early working notes in Vietnamese. Some choices changed later; the decision log is current.
-
 ## Changing the rule
 
 Example: five days to seven.

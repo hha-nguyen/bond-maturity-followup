@@ -5,7 +5,7 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | Date (UTC+7) | Step | Start | End | Counted |
 |---|---|---|---|---|
 | 2026-12-29 | Reading the brief, checking Amazon Quick trial options | 15:35 | 15:49 | No |
-| 2026-12-29 | Analysis: requirements, success criteria, assumptions, trade-offs | 15:49 | 15:53, plus review time (candidate to add) | Yes |
+| 2026-12-29 | Analysis: requirements, success criteria, assumptions, trade-offs | 15:49 | 15:53 | Yes |
 | 2026-12-29 | Research: similar use cases, LLM evaluation; design updated | about 20:46 | 20:47 | Yes |
 | 2026-12-29 | Quick trial setup (phone verification error, then Enterprise trial) | 21:20 | 21:51 | No |
 | 2026-12-29 | Synthetic data and expected results | 21:53 | 21:54 | Yes |
@@ -19,4 +19,4 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | 2026-12-31 | Shorter-window fix with a test | about 00:08 | 00:12 | Yes |
 | 2026-12-31 | Requirements check, diagram and document updates | 00:22 | 00:26 | Yes |
 
-The end minus start times of the counted rows are the assistant working. The candidate's own review and decision time is not in them and still has to be added to the total. Interview practice is not counted.
+The end minus start times of the counted rows are the assistant working. The candidate's own review and decision time was not timed. The candidate's estimate is that the total stayed within four hours.

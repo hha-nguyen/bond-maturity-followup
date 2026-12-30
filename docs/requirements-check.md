@@ -43,7 +43,7 @@ Every request in the brief, and where to find it. Status: Done, Partly, or Not d
 | Solution note with data-flow diagram, decisions, simulated steps, limits | Done | `solution-note.md` |
 | Test evidence with inputs, expected, actual, status; code and Quick separate | Done, one Quick question failed and is reported | `evidence/` |
 | Demo outputs, handover, AI examples | Done | `evidence/demo-output.md`, `handover.md`, `ai-assistance-log.md` |
-| Four-hour limit | Partly: the candidate's review time still has to be added | `time-log.md` |
+| Four-hour limit | Done by the candidate's estimate; review time was not timed exactly | `time-log.md` |
 
 ## Prepared for the session
 
