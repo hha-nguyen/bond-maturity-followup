@@ -217,7 +217,7 @@ def flow(t, reminder, deliveries, results, review, live):
     out = step(node("", "file", "Source record", f"transactions.csv, record {t['row']}",
                     f"<p>{e(t['customer_name'])}, {e(t['bond_code'])}</p>")
                + line + node("", "rule", "Due date rule", "Code", f"<p>{e(t['explanation'])}</p>", tag(t["decision"])))
-    if t["decision"] != "INCLUDED":
+    if t["decision"] != "INCLUDED" and not reminder:
         person = t["decision"] in ("DATA_ISSUE", "OVERDUE")
         return out + step(question("Reminder needed?", "No")
                           + (node("person", "person", "Operations checks it", "Person", "<p>On the attention list.</p>", state="alert")
@@ -251,7 +251,9 @@ def flow(t, reminder, deliveries, results, review, live):
 def transaction_page(service, user, transaction_id):
     t = service.transaction(user, transaction_id)
     operations, base = user["role"] == "operations", f"/transactions/{quote(transaction_id)}"
-    r = service.reminder(user, transaction_id) if t["decision"] == "INCLUDED" else None
+    r = service.reminder(user, transaction_id)
+    if t["decision"] != "INCLUDED" and r and r["status"] != "SENT":
+        r = None
     deliveries = service.deliveries(user, transaction_id) if r else []
     results = service.replies(user, transaction_id)
     review = service.current_review(transaction_id, results) if results else None

@@ -472,8 +472,9 @@ class Service:
                 outcomes[transaction_id] = (
                     "STILL_OPEN" if review["decision"] == "follow_up" else "PROPOSED_PLAN")
         for t in transactions:
-            included = t["decision"] == "INCLUDED"
-            t["reminder"] = reminders.get((t["transaction_id"], t["maturity_date"])) if included else None
+            t["reminder"] = reminders.get((t["transaction_id"], t["maturity_date"]))
+            if t["decision"] != "INCLUDED" and t["reminder"] != "SENT":
+                t["reminder"] = None
             t["outcome"] = outcomes.get(t["transaction_id"])
         return {"transactions": transactions,
                 "unchecked_plans": [k for k, v in outcomes.items() if v == "PROPOSED_PLAN" and k not in checked],

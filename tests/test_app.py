@@ -222,6 +222,15 @@ class QuickOutput(Base):
         self.assertIn(mine["body"], bodies(self.ops))
         self.assertNotIn(mine["body"], bodies(self.users["S03"]))
 
+    def test_shorter_window_keeps_cases_that_were_already_asked(self):
+        self.approve("T007")
+        self.s.send(self.ops, "T007")
+        config = {**self.s.config(), "window_days": 3}
+        with mock.patch.object(self.s, "config", return_value=config):
+            waiting = [a["transaction_id"] for a in self.s.overview(self.ops)["attention"]]
+        self.assertIn("T007", waiting)      # 4 days left, reminder sent, no answer
+        self.assertNotIn("T003", waiting)   # 5 days left, never asked
+
     def test_old_plan_does_not_answer_a_new_maturity_date(self):
         self.import_perfect()
         rows = [{**t, "maturity_date": "2027-01-09"} if t["transaction_id"] == "T002" else t
