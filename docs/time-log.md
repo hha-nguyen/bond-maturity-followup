@@ -13,3 +13,4 @@ Limit: 4 hours of preparation and implementation. Reading the brief is listed bu
 | 2026-12-29 | Web page, approval, sending, access, Quick files, scoring, documents | 22:12 | 22:14 | Yes |
 | 2026-12-30 | Slack sending and replies, tests, documents | 10:36 | 10:37 | Yes |
 | 2026-12-30 | Quick agent, dev and holdout runs, grounded questions, export fix | 14:05 | 14:24 | Yes |
+| 2026-12-30 | Automatic mode: MCP tools, Quick connector and schedule, scoring, three AI reviews, fixes | 20:33 | 21:02 | Yes |

@@ -12,7 +12,7 @@ In scope: the follow-up list with reasons, reminder approval and simulated sendi
 Optional: real sending and replies through a Slack demo workspace.
 Out of scope: real email, real login, second reminders, business-day calendars, interest, trading, production deployment.
 
-**Most important rule:** the system never turns uncertainty into a fact, and never sends without approval.
+**Most important rule:** the system is designed never to present uncertainty as a fact, and it never sends without approval. AI can still misread a reply, so every AI plan is listed for a person to check.
 
 ## Action
 
@@ -102,8 +102,9 @@ A cheaper alternative to AI: let sales pick repayment, renewal or needs more tim
 ## Result
 
 - Code: see `../evidence/test-evidence.md`.
-- Quick reading replies, 2026-12-30: 39 of 39 labels correct on the held-out set (12 messages, 13 labels, three runs). No unclear reply was shown as a plan. Details: `../evidence/quick-results.md`.
-- The same messages again, fetched and returned by Quick itself through the tools: 39 of 39 in three runs. The set was already known, so this checks the new path, not new accuracy.
+- Quick reading replies, 2026-12-30: 12 of 12 held-out messages correct, with the same labels in all three runs. This is 12 messages, not 36 independent samples: even if they were representative, the 95% lower bound would be 78%. Only 3 messages were truly unclear, and none became a plan. Details: `../evidence/quick-results.md`.
+- The same messages again, fetched and returned by Quick itself through the tools: same labels in three runs. The set was already known, so this checks the new path, not accuracy.
+- One scheduled run without a person: Quick fetched a real Slack reply and returned its label (2026-12-30, 20:55).
 - Quick answering questions over the list: 4 of 5 correct. It read "today" as the real date instead of the demo date. Details: `../evidence/quick-questions.md`.
 
 Measured: the numbers above. Expected but not measured: less time spent on the list and fewer missed transactions. A pilot has to measure both.
@@ -112,14 +113,16 @@ These results show that the workflow and controls behave as designed on syntheti
 
 ## Known limits
 
-- Quick keeps its built-in tools and has no setting for memory between chats. The instructions tell the agent to use only the input, but code cannot enforce that inside Quick.
+- Quick keeps its built-in tools. The instructions and the schedule limit the agent to our two tools, but our code cannot enforce that inside Quick. Quick memory can be turned off in its settings; this was not changed or tested.
+- A label is not linked to a prompt or model version. If AWS changes the model, nothing here would notice. A pilot needs a daily run over known replies.
 - Do not ask Quick relative dates such as "today" (D20).
 - A valid quote can still be misread. Code catches invented evidence, not wrong understanding.
 - Sales may misreport what the customer said. The system cannot see that.
 - 24 test replies written by the same author as the labels is a small and friendly sample.
 - In Slack mode, a reply is attributed to the sales person who owns the private channel, not checked against a Slack user ID. A pilot needs that mapping.
 - In automatic mode a reply can wait up to 15 minutes, the shortest schedule Quick offers. Replies are read only from threads.
-- If the laptop or tunnel is down, Quick cannot fetch. There is no alarm for that yet.
+- If the laptop or tunnel is down, Quick cannot fetch. The overview shows when Quick last called and warns after 35 minutes, but nobody is paged.
+- One Slack thread that cannot be read blocks the whole fetch. It fails visibly and earlier replies are kept.
 - Quick may ask a person before a tool call ("Smart approvals"). It did so once in three runs, before `submit_labels` was set to always allowed.
 - If the source system leaves out a transaction, this tool cannot know. A pilot needs a daily count check against the source.
 - Quick's own sharing permissions are not tested. The reply file must stay with operations.

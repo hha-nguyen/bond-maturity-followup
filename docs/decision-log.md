@@ -164,8 +164,8 @@ Only the candidate changes a status. D1 to D16 were proposed by the AI assistant
 
 ### D21. Quick calls the app, two tools only
 - Options: keep copy and paste; the Slack connector built into Quick; our own MCP tools.
-- Why not the Slack connector: AWS documents that its channel history leaves out threaded replies, and sales reply in threads. It would also give Quick wide access to Slack.
+- Why not the Slack connector: it can read threads, but it would give Quick wide access to Slack and skip our checks on who replied to which reminder.
 - Why our own tools: Quick sees IDs and text only, and the existing checks stay in code.
 - Cost: a public address with OAuth, one more thing that can fail, and up to 15 minutes of delay.
 - Found on the way: Quick refused to publish the first wording of the instructions, which quoted attack phrases. The rule now describes them instead.
-- Say it: "The AI has two tools. Neither can approve or send, so the worst it can do is suggest a wrong label."
+- Say it: "The AI has two tools into our app. Neither can approve or send. It can still suggest a wrong label, so a person checks every plan."

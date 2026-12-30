@@ -44,4 +44,4 @@ Priority is high for data issues, overdue items, and anything maturing within 2 
 - `replies_dev.jsonl`: 12 messages to write and adjust the prompt. T101 to T113 exist only for this purpose.
 - `replies_holdout.jsonl`: 12 messages, scored only after the prompt is fixed, three runs. Also used in the demo.
 
-Limit: the same author wrote the messages and the labels, so results show the method, not accuracy on real replies.
+Limit: the same author wrote the messages, the labels and, later, the instructions. The holdout was kept out of tuning, not out of the design. Results show the method, not accuracy on real replies.

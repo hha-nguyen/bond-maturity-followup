@@ -6,7 +6,7 @@ Status: working in the demo set-up. On 2026-12-30 at 20:55 (UTC+7) the schedule 
 Slack thread -> [app] get_new_replies -> [Amazon Quick, on a schedule] label + quote -> submit_labels -> [app] checks
 ```
 
-Quick gets two tools over MCP and nothing else. There is no tool to approve, send, review or read customer names. A person still approves every reminder.
+Quick gets two tools over MCP and nothing else. There is no tool to approve, send or review. Customer names are not sent as a field, but a sales person may write one in a reply. A person still approves every reminder.
 
 ## Run
 
