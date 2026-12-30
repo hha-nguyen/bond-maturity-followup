@@ -1,21 +1,21 @@
-transaction_id,bond_code,maturity_date,days_to_maturity,sales_id,status,decision,explanation
-T001,DEMO-BOND-2,2027-01-08,2,S01,open,INCLUDED,"Matures in 2 day(s), inside the 5-day window."
-T002,DEMO-BOND-3,2027-01-06,0,S01,open,INCLUDED,"Matures in 0 day(s), inside the 5-day window."
-T003,DEMO-BOND-4,2027-01-11,5,S02,open,INCLUDED,"Matures in 5 day(s), inside the 5-day window."
-T004,DEMO-BOND-1,2027-01-12,6,S02,open,EXCLUDED,"Matures in 6 days, outside the 5-day window."
-T005,DEMO-BOND-2,2027-01-05,-1,S03,open,OVERDUE,The maturity date has passed and the transaction is still open.
-T006,DEMO-BOND-3,2027-01-09,3,S03,open,INCLUDED,"Matures in 3 day(s), inside the 5-day window."
-T007,DEMO-BOND-4,2027-01-10,4,S03,open,INCLUDED,"Matures in 4 day(s), inside the 5-day window."
-T008,DEMO-BOND-1,2027-01-08,,S01,closed,EXCLUDED,The transaction is closed.
-T009,DEMO-BOND-2,,,S02,open,DATA_ISSUE,There is no maturity date.
-T010,DEMO-BOND-3,08/01/2027,,S01,open,DATA_ISSUE,The maturity date is not a valid YYYY-MM-DD date.
-T011,DEMO-BOND-4,2027-01-07,,,open,DATA_ISSUE,No sales person is assigned.
-T012,DEMO-BOND-1,2027-01-07,,S99,open,DATA_ISSUE,The assigned sales person is not in the sales list.
-T013,DEMO-BOND-2,2027-01-08,,S01,open,DATA_ISSUE,The transaction ID appears more than once.
-T013,DEMO-BOND-3,2027-01-18,,S02,open,DATA_ISSUE,The transaction ID appears more than once.
-T014,DEMO-BOND-4,2027-01-10,4,S04,open,INCLUDED,"Matures in 4 day(s), inside the 5-day window."
-T015,DEMO-BOND-1,2027-01-07,1,S02,open,INCLUDED,"Matures in 1 day(s), inside the 5-day window."
-T016,DEMO-BOND-2,2027-01-08,2,S03,open,INCLUDED,"Matures in 2 day(s), inside the 5-day window."
-T017,DEMO-BOND-3,2027-02-20,45,S01,open,EXCLUDED,"Matures in 45 days, outside the 5-day window."
-T018,DEMO-BOND-4,2027-01-05,,S02,closed,EXCLUDED,The transaction is closed.
-T019,DEMO-BOND-1,2027-01-08,,S03,on hold,DATA_ISSUE,The status is not open or closed.
+reference_date,transaction_id,bond_code,maturity_date,days_to_maturity,sales_id,status,decision,explanation
+2027-01-06,T001,DEMO-BOND-2,2027-01-08,2,S01,open,INCLUDED,"Matures in 2 day(s), inside the 5-day window."
+2027-01-06,T002,DEMO-BOND-3,2027-01-06,0,S01,open,INCLUDED,"Matures in 0 day(s), inside the 5-day window."
+2027-01-06,T003,DEMO-BOND-4,2027-01-11,5,S02,open,INCLUDED,"Matures in 5 day(s), inside the 5-day window."
+2027-01-06,T004,DEMO-BOND-1,2027-01-12,6,S02,open,EXCLUDED,"Matures in 6 days, outside the 5-day window."
+2027-01-06,T005,DEMO-BOND-2,2027-01-05,-1,S03,open,OVERDUE,The maturity date has passed and the transaction is still open.
+2027-01-06,T006,DEMO-BOND-3,2027-01-09,3,S03,open,INCLUDED,"Matures in 3 day(s), inside the 5-day window."
+2027-01-06,T007,DEMO-BOND-4,2027-01-10,4,S03,open,INCLUDED,"Matures in 4 day(s), inside the 5-day window."
+2027-01-06,T008,DEMO-BOND-1,2027-01-08,,S01,closed,EXCLUDED,The transaction is closed.
+2027-01-06,T009,DEMO-BOND-2,,,S02,open,DATA_ISSUE,There is no maturity date.
+2027-01-06,T010,DEMO-BOND-3,08/01/2027,,S01,open,DATA_ISSUE,The maturity date is not a valid YYYY-MM-DD date.
+2027-01-06,T011,DEMO-BOND-4,2027-01-07,,,open,DATA_ISSUE,No sales person is assigned.
+2027-01-06,T012,DEMO-BOND-1,2027-01-07,,S99,open,DATA_ISSUE,The assigned sales person is not in the sales list.
+2027-01-06,T013,DEMO-BOND-2,2027-01-08,,S01,open,DATA_ISSUE,The transaction ID appears more than once.
+2027-01-06,T013,DEMO-BOND-3,2027-01-18,,S02,open,DATA_ISSUE,The transaction ID appears more than once.
+2027-01-06,T014,DEMO-BOND-4,2027-01-10,4,S04,open,INCLUDED,"Matures in 4 day(s), inside the 5-day window."
+2027-01-06,T015,DEMO-BOND-1,2027-01-07,1,S02,open,INCLUDED,"Matures in 1 day(s), inside the 5-day window."
+2027-01-06,T016,DEMO-BOND-2,2027-01-08,2,S03,open,INCLUDED,"Matures in 2 day(s), inside the 5-day window."
+2027-01-06,T017,DEMO-BOND-3,2027-02-20,45,S01,open,EXCLUDED,"Matures in 45 days, outside the 5-day window."
+2027-01-06,T018,DEMO-BOND-4,2027-01-05,,S02,closed,EXCLUDED,The transaction is closed.
+2027-01-06,T019,DEMO-BOND-1,2027-01-08,,S03,on hold,DATA_ISSUE,The status is not open or closed.
