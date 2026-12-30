@@ -49,6 +49,10 @@ def main():
     commands.add_parser("demo", help="run the workflow and write evidence/demo-output.md")
     commands.add_parser("evaluate", help="score saved Quick outputs, write evidence/quick-results.md")
     commands.add_parser("export", help="write the input files for Quick")
+    stress = commands.add_parser("stress", help="let Quick label the 100 stress replies through the tools, once")
+    stress.add_argument("--quick", metavar="PUBLIC_URL", required=True)
+    stress.add_argument("--quick-port", type=int, default=8095)
+    stress.add_argument("--save", default="quick/runs/stress-1.json")
     args = parser.parse_args()
 
     if args.command == "serve":
@@ -88,6 +92,9 @@ def main():
                 print(f"OK       #{channel_name(s['sales_id'])}  {s['name']}")
             except (SlackError, SlackUnknown) as error:
                 print(f"MISSING  {s['name']}: {error}")
+    elif args.command == "stress":
+        from .stress import run as run_stress
+        run_stress(args.quick, args.quick_port, args.save)
     elif args.command == "demo":
         from .demo import run
         write("evidence/demo-output.md", run())

@@ -1,9 +1,12 @@
 import csv
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from followup.data import ROOT
+from followup.data import ROOT, load_json
 from followup.evaluate import score
+from followup.stress import prepare
 from tests.test_rules import perfect_output
 
 
@@ -47,6 +50,20 @@ class Evaluate(unittest.TestCase):
         next(o for o in output if o["message_id"] == "H11")["label"] = "renewal"
         rows, _ = score("holdout", json.dumps(output))
         self.assertEqual([r["message_id"] for r in rows if r["gate_violation"]], ["H11"])
+
+    def test_stress_set_reaches_quick_without_answers_and_scores(self):
+        with tempfile.TemporaryDirectory() as folder:
+            service = prepare(Path(folder) / "stress.db")
+            ok, items = service.pending_for_quick()
+        self.assertTrue(ok)
+        self.assertEqual(len(items), 100)
+        self.assertEqual(set(items[0]), {"message_id", "thread_transaction_id", "body"})
+        bodies = {m["message_id"]: m["body"] for m in items}
+        perfect = [{"message_id": e["message_id"], "transaction_id": e["transaction_id"], "label": e["label"],
+                    "quote": bodies[e["message_id"]]} for e in load_json("expected/replies_stress.json")]
+        rows, errors = score("stress", json.dumps(perfect))
+        self.assertEqual((errors, len(rows)), ([], 109))
+        self.assertTrue(all(r["correct"] and not r["gate_violation"] for r in rows))
 
     def test_answer_that_is_not_json_scores_zero(self):
         rows, errors = score("holdout", "Here are the results")
