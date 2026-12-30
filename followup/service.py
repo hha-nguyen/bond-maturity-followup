@@ -225,6 +225,8 @@ class Service:
                     " channel, thread_ts) VALUES (?,?,?,?,?,?,?,?,?)",
                     (r["id"], _now(), r["recipient"], r["subject"], r["body"], result, error, channel, thread_ts))
         con.execute("UPDATE reminders SET status=? WHERE id=?", (result, r["id"]))
+        if not error:  # Replies fetched before this reminder answered an earlier one.
+            con.execute("UPDATE messages SET current=0 WHERE thread_transaction_id=?", (r["transaction_id"],))
 
     def _send_slack(self, user, transaction_id):
         """Claim first, then post, then record. A crash in between leaves SENDING, never a blind retry."""
@@ -279,9 +281,12 @@ class Service:
     # ---- replies
 
     def _sent(self):
-        return self.store.rows(
-            "SELECT r.transaction_id, r.sales_id, d.channel, d.thread_ts FROM reminders r"
+        """Sent reminders for the current maturity date. Answers about an earlier date do not count."""
+        current = {(t["transaction_id"], t["maturity_date"]) for t in self._all()}
+        rows = self.store.rows(
+            "SELECT r.transaction_id, r.maturity_date, r.sales_id, d.channel, d.thread_ts FROM reminders r"
             " JOIN deliveries d ON d.reminder_id=r.id AND d.result='SENT' ORDER BY r.id")
+        return [r for r in rows if (r["transaction_id"], r["maturity_date"]) in current]
 
     def receive_replies(self, user):
         self._require_operations(user)

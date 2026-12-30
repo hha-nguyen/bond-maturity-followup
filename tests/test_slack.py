@@ -3,6 +3,8 @@ import time
 import unittest
 from unittest import mock
 
+from followup import service as service_module
+from followup.data import load_csv
 from followup.service import Forbidden, Service
 from followup.slack import Slack, SlackError, SlackUnknown
 from tests.test_app import Base
@@ -92,6 +94,23 @@ class SlackFlow(Base):
         self.slack.threads[("CS01", "1.0")] = [reply("9", "She wants to renew? No, repayment", "10")]
         self.s.receive_replies(self.ops)
         self.assertEqual([r["outcome"] for r in self.s.replies(self.ops, "T001")], ["NEEDS_REVIEW"])
+
+    def test_old_answer_does_not_settle_a_new_maturity_date(self):
+        self.send()
+        self.slack.threads[("CS01", "1.0")] = [reply("9", "She wants to renew")]
+        self.s.receive_replies(self.ops)
+        self.label("renewal", "wants to renew")
+        rows = [{**t, "maturity_date": "2027-01-09"} if t["transaction_id"] == "T001" else t
+                for t in load_csv("data/transactions.csv")]
+        waiting = lambda: [a["transaction_id"] for a in self.s.overview(self.ops)["attention"]]
+        self.assertNotIn("T001", waiting())
+        with mock.patch.object(service_module, "load_csv",
+                               side_effect=lambda p: rows if "transactions" in p else load_csv(p)):
+            self.assertIn("T001", waiting())
+            self.assertTrue(self.send()[0])
+            self.assertIn("T001", waiting())
+            self.s.receive_replies(self.ops)
+            self.assertIn("T001", waiting())
 
     def test_slack_outage_keeps_earlier_replies(self):
         self.send()

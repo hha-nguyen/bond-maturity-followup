@@ -228,7 +228,7 @@ class QuickOutput(Base):
                 for t in load_csv("data/transactions.csv")]
         with mock.patch.object(service_module, "load_csv", side_effect=lambda p: rows if "transactions" in p else load_csv(p)):
             data = self.s.overview(self.ops)
-        self.assertIn("T002", [a["transaction_id"] for a in data["attention"]])
+            self.assertIn("T002", [a["transaction_id"] for a in data["attention"]])
 
 
 class Http(Base):
@@ -249,6 +249,13 @@ class Http(Base):
         body = response.read().decode()
         con.close()
         return response.status, body
+
+    def test_page_answers_only_on_this_laptop(self):
+        for method, form in (("GET", None), ("POST", {"user": "OPS"})):
+            head = {"Host": "evil.example", "Origin": "http://evil.example"}
+            status, body = self.call(method, "/login" if form else "/", "OPS", form, head)
+            self.assertEqual(status, 403)
+            self.assertNotIn("Demo Customer", body)
 
     def test_url_guessing_is_refused_and_leaks_nothing(self):
         status, body = self.call("GET", "/transactions/T006", "S01")

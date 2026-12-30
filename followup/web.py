@@ -238,7 +238,7 @@ def flow(t, reminder, deliveries, results, review, live):
                     + line + node("ai", "ai", "Amazon Quick reads it", "AI suggestion", suggestion, tag(r["label"]),
                                   "" if r["label"] else "wait"))
         reason = r["review_reason"]
-        out += step(question("Clear and verified?", "No" if reason else "Yes"),
+        out += step(question("Passed the code checks?", "No" if reason else "Yes"),
                     node("person", "person", "Needs a person", "Operations", f"<p>{words(reason)}</p>", state="alert") if reason else "")
         if not reason:
             out += step(node("", "check", "Outcome", "Code", "", tag(r["outcome"])))
@@ -349,6 +349,9 @@ def make_handler(service, live=False):
 
         def _run(self, action):
             try:
+                # Only this laptop: another site or a tunnel to this port must not reach the page.
+                if self.headers.get("Host") not in [f"{h}:{self.server.server_port}" for h in ("127.0.0.1", "localhost")]:
+                    raise Forbidden("Unknown host")
                 action()
             except NotFound:
                 self._reply(404, "Not found", "Access", "<div class=page>It does not exist or is not assigned to you.</div>")
