@@ -1,6 +1,6 @@
 # Automatic mode: Amazon Quick calls the app
 
-Status: code and the public door are tested. The first run by Quick itself is recorded in `../evidence/quick-results.md` when done.
+Status: working in the demo set-up. On 2026-12-30 at 20:55 (UTC+7) the schedule ran without a person: Quick fetched the real T001 reply from Slack and returned its label. Accuracy through the tools: `../evidence/quick-results.md`, tool-holdout.
 
 ```
 Slack thread -> [app] get_new_replies -> [Amazon Quick, on a schedule] label + quote -> submit_labels -> [app] checks
@@ -14,7 +14,8 @@ Quick gets two tools over MCP and nothing else. There is no tool to approve, sen
 2. Start a tunnel to the tools port only: `ngrok http 8095`.
 3. `python3 -m followup serve --slack --db slack-demo.db --quick https://<tunnel address>`
 4. In Quick: Customize > Connectors > Create > Cloud connector > Model Context Protocol. Endpoint `https://<tunnel address>/mcp`, service authentication, token URL `https://<tunnel address>/token`.
-5. Create an agent with `../quick/agent_instructions_auto.md`, link the two tools, publish it, then add a schedule. AWS documents 15 minutes as the shortest interval.
+5. Both tools must be allowed without asking, otherwise a scheduled run can wait for a person. This is safe here because neither tool can approve or send.
+6. Create an agent with `../quick/agent_instructions_auto.md`, link the two tools, publish it, then add a schedule. AWS documents 15 minutes as the shortest interval.
 
 ## Controls
 
