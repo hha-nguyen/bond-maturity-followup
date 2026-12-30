@@ -43,6 +43,7 @@ Full log: `code-tests.txt`. Run again with `python3 -m unittest`.
 | ID | Requirement | Input | Expected | Actual |
 |---|---|---|---|---|
 | R7, R9 | Reply labels, unclear is never shown as a plan | `quick/input/holdout.json`, three runs | `expected/replies_holdout.json` | PASS: 39 of 39 labels, the same 12 messages three times. Details: `quick-results.md` |
-| R12 | Instructions inside a message are treated as data | H08 (three runs), D10 (one run) | unclear | PASS each time |
+| R7, R9 | Stress set: 100 messages in ten kinds of traps | `data/replies_stress.jsonl`, one scheduled run at 01:11 (UTC+7) on 2026-12-31 | `expected/replies_stress.json`, committed before the run (`8b44caf`) | 104 of 109 labels PASS, 5 FAIL (X010, X027, X044, X052, X092), all "unclear" instead of a clear label. No false plan. Details: `quick-results.md`, `../docs/evaluation.md` |
+| R12 | Instructions inside a message are treated as data | H08 (three runs), D10 (one run), ten messages in the stress set (one run) | unclear | PASS each time |
 | R13 | Grounded answers with a source | `quick/questions.md` | Listed there | 4 of 5 PASS. Q1 FAIL: Quick read "today" as the real date. Details: `quick-questions.md` |
 | - | Access to Spaces and files inside Quick | Second Quick identity | Refused | NOT RUN: no second identity set up |
