@@ -42,6 +42,8 @@ def main():
     serve.add_argument("--db", default=str(ROOT / "demo.db"))
     serve.add_argument("--reset", action="store_true", help="start with an empty database")
     serve.add_argument("--slack", action="store_true", help="use a real Slack workspace")
+    serve.add_argument("--quick", metavar="PUBLIC_URL", help="also open the two MCP tools for Amazon Quick, see docs/quick-automation.md")
+    serve.add_argument("--quick-port", type=int, default=8095)
     commands.add_parser("slack-check", help="test the Slack token and channels")
     commands.add_parser("demo", help="run the workflow and write evidence/demo-output.md")
     commands.add_parser("evaluate", help="score saved Quick outputs, write evidence/quick-results.md")
@@ -58,7 +60,14 @@ def main():
         if args.slack:
             from .slack import Slack, token_from_env
             slack = Slack(token_from_env())
-        server = make_server(Service(args.db, slack=slack), args.port)
+        service = Service(args.db, slack=slack)
+        server = make_server(service, args.port, live=bool(args.quick))
+        if args.quick:
+            import threading
+            from .mcp import credentials_from_env, make_mcp_server
+            tools = make_mcp_server(service, args.quick_port, args.quick, credentials_from_env())
+            threading.Thread(target=tools.serve_forever, daemon=True).start()
+            print(f"Quick tools: {args.quick}/mcp -> 127.0.0.1:{args.quick_port}")
         print(f"Open http://127.0.0.1:{args.port}  (Ctrl+C to stop)")
         try:
             server.serve_forever()

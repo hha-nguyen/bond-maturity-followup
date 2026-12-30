@@ -1,6 +1,7 @@
 """Load the synthetic files. Nothing here decides anything."""
 import csv
 import json
+import os
 from datetime import date
 from pathlib import Path
 
@@ -29,3 +30,15 @@ def load_config():
     config = load_json("data/config.json")
     config["reference_date"] = date.fromisoformat(config["reference_date"])
     return config
+
+
+def env_value(name):
+    """From the environment, otherwise from the git-ignored .env file."""
+    if os.environ.get(name):
+        return os.environ[name]
+    path = ROOT / ".env"
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+        key, _, value = line.partition("=")
+        if key.strip() == name:
+            return value.strip().strip("\"'")
+    return ""

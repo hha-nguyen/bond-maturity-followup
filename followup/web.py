@@ -119,7 +119,7 @@ def button(path, label, main=False, **fields):
             f'<button{" class=main" if main else ""}>{label}</button></form>')
 
 
-def shell(service, user, path, title, crumb, body, message="", pill="", tools=""):
+def shell(service, user, path, title, crumb, body, message="", pill="", tools="", live=False):
     """The frame around every page: navigation, title bar, content."""
     links = [("/", "list", "Follow-up")]
     if user and user["role"] == "operations":
@@ -137,7 +137,9 @@ def shell(service, user, path, title, crumb, body, message="", pill="", tools=""
     label = ("Demo: synthetic data, simulated login, real Slack" if service.slack
              else "Demo: login, sending and replies are simulated")
     note = f'<div class="msg" role="status">{e(message)}</div>' if message else ""
-    return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+    # Only the overview reloads by itself: the other pages have forms.
+    refresh = '<meta http-equiv="refresh" content="15;url=/">' if live and user and path == "/" else ""
+    return (f'<!doctype html><html lang="en"><meta charset="utf-8">{refresh}<meta name="viewport" content="width=device-width">'
             f"<title>{e(title)}</title><style>{CSS}</style><div class='app'><nav class='rail'>"
             f"<div class='logo'>{icon('flow')}</div>{nav}{avatar}</nav><div class='work'><div class='top'>"
             f"<div><small>{e(crumb)}</small><h1>{e(title)}</h1></div>{pill}"
@@ -248,7 +250,8 @@ def transaction_page(service, user, transaction_id):
                   f"<pre>{e(r['body'])}</pre>")
         if operations:
             if r["status"] == "DRAFT":
-                panel += button(base + "/approve", "Approve", True, hash=content_hash(r))
+                panel += button(base + "/approve-send", "Approve and send", True, hash=content_hash(r))
+                panel += button(base + "/approve", "Approve only", hash=content_hash(r))
             panel += button(base + "/send", "Send to Slack" if service.slack else "Send (simulated)",
                             r["status"] in ("APPROVED", "FAILED"))
             if r["status"] == "SENDING":
@@ -279,7 +282,7 @@ def transaction_page(service, user, transaction_id):
     return transaction_id, "Follow-up", body, tag(t["decision"]), tools
 
 
-def replies_page(service, user):
+def replies_page(service, user, live=False):
     items = service.export_for_quick(user)
     load = button("/replies/receive", "Fetch replies from Slack" if service.slack else "Load simulated replies", True)
     if not items:
@@ -293,6 +296,13 @@ def replies_page(service, user):
             "<section><h2>2. Paste what Quick returned</h2><p>Code checks it first. It cannot approve, send or confirm anything.</p>"
             '<form class="stack" method="post" action="/replies/import"><textarea name="raw" rows="12" required aria-label="Quick output"></textarea>'
             '<div><button class="main">Import and check</button></div></form></section>')
+    if live:
+        runs = [a for a in service.audit(user) if a["actor"] == "QUICK"][-8:][::-1]
+        body = ("<section><h2>Automatic mode</h2><p>Amazon Quick fetches new replies and returns labels by itself. "
+                "Code checks every label. Approval stays with a person.</p>"
+                + (table(["Time (UTC)", "Action", "Detail"], [[e(a["at"]), words(a["action"]), e(a["detail"])] for a in runs])
+                   if runs else "<p>Quick has not called yet.</p>")
+                + f"</section><details><summary>Manual fallback</summary>{body}</details>")
     return "Replies and Amazon Quick", "Operations", f'<div class="page">{body}</div>', "", ""
 
 
@@ -303,7 +313,7 @@ def audit_page(service, user):
         ["Time (UTC)", "Who", "Action", "Transaction", "Detail"], rows) + "</div>", "", ""
 
 
-def make_handler(service):
+def make_handler(service, live=False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -315,7 +325,7 @@ def make_handler(service):
         def _reply(self, status, title, crumb, body, pill="", tools=""):
             url = urlparse(self.path)
             message = parse_qs(url.query).get("m", [""])[0]
-            page = shell(service, self._user(), url.path, title, crumb, body, message, pill, tools).encode()
+            page = shell(service, self._user(), url.path, title, crumb, body, message, pill, tools, live).encode()
             self.send_response(status)
             for key, value in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(page))),
                                ("Cache-Control", "no-store")):
@@ -348,7 +358,7 @@ def make_handler(service):
             if url.path == "/":
                 page = overview_page(service, user)
             elif url.path == "/replies":
-                page = replies_page(service, user)
+                page = replies_page(service, user, live)
             elif url.path == "/audit":
                 page = audit_page(service, user)
             elif len(parts) == 2 and parts[0] == "transactions":
@@ -379,7 +389,12 @@ def make_handler(service):
                 return self._go("/replies", service.import_quick(user, form.get("raw", ""))[1])
             if len(parts) == 3 and parts[0] == "transactions":
                 tid = parts[1]
+                def approve_send():
+                    done = service.approve(user, tid, form.get("hash", ""))
+                    return service.send(user, tid) if done[0] else done
+
                 actions = {
+                    "approve-send": approve_send,
                     "approve": lambda: service.approve(user, tid, form.get("hash", "")),
                     "cancel": lambda: service.cancel(user, tid),
                     "send": lambda: service.send(user, tid),
@@ -402,5 +417,5 @@ def make_handler(service):
     return Handler
 
 
-def make_server(service, port):
-    return ThreadingHTTPServer(("127.0.0.1", port), make_handler(service))
+def make_server(service, port, live=False):
+    return ThreadingHTTPServer(("127.0.0.1", port), make_handler(service, live))

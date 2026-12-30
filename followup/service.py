@@ -12,6 +12,7 @@ from .store import Store
 from .transactions import classify
 
 OPERATIONS = {"id": "OPS", "name": "Operations", "role": "operations"}
+QUICK = {"id": "QUICK", "name": "Amazon Quick", "role": "reader"}  # Not in users(), so nobody can log in as it.
 REVIEW_DECISIONS = ("repayment", "renewal", "follow_up")
 
 
@@ -284,6 +285,9 @@ class Service:
 
     def receive_replies(self, user):
         self._require_operations(user)
+        return self._load_replies(user)
+
+    def _load_replies(self, user):
         if self.slack:
             return self._fetch_slack(user)
         with self.store.write() as con:
@@ -328,8 +332,43 @@ class Service:
     def export_for_quick(self, user):
         """Only IDs and text. No customer names, no sales identity (D15)."""
         self._require_operations(user)
-        return [{k: m[k] for k in ("message_id", "thread_transaction_id", "body")}
-                for m in self._messages()]
+        return self._for_quick(self._messages())
+
+    @staticmethod
+    def _for_quick(messages):
+        return [{k: m[k] for k in ("message_id", "thread_transaction_id", "body")} for m in messages]
+
+    # Called by the MCP server only. Quick can read new replies and suggest labels, nothing else.
+
+    def pending_for_quick(self):
+        """Fetch replies, then return those that no import has mentioned yet."""
+        ok, message = self._load_replies(QUICK)
+        if not ok:
+            return False, message
+        done = {item["message_id"] for item in self._latest_output()}
+        return True, self._for_quick([m for m in self._messages() if m["message_id"] not in done])
+
+    def submit_from_quick(self, raw):
+        """Add labels for new replies. A reply that already has one keeps it, so a repeated call changes nothing."""
+        try:
+            output = parse_output(raw)
+        except ValueError as error:
+            self._audit(QUICK, "IMPORT_BLOCKED", None, str(error))
+            return False, str(error)
+        messages = self._messages()
+        _, errors = route(messages, output, self._owners())
+        known = {m["message_id"] for m in messages}
+        with self.store.write() as con:
+            saved = self._latest_output(con)
+            done = {item["message_id"] for item in saved}
+            new = [i for i in output if isinstance(i, dict) and isinstance(i.get("message_id"), str)
+                   and i["message_id"] in known - done]
+            message = " ".join([f"{len({i['message_id'] for i in new})} new replies labelled."] + errors)
+            if new:
+                con.execute("INSERT INTO imports (at, actor, raw) VALUES (?,?,?)",
+                            (_now(), QUICK["id"], json.dumps(saved + new, ensure_ascii=False)))
+            self._log(con, QUICK["id"], "IMPORT" if new else "IMPORT_NOTHING_NEW", None, message)
+        return bool(new) or not errors, message
 
     def import_quick(self, user, raw):
         """Store what Quick returned. This never approves, sends or confirms anything."""
@@ -350,12 +389,16 @@ class Service:
     def _owners(self):
         return {t["transaction_id"]: t["sales_id"] for t in self._all() if t["reason"] != "DUPLICATE_ID"}
 
+    def _latest_output(self, con=None):
+        sql = "SELECT raw FROM imports ORDER BY id DESC LIMIT 1"
+        last = con.execute(sql).fetchall() if con else self.store.rows(sql)
+        return [i for i in parse_output(last[0]["raw"]) if isinstance(i, dict) and isinstance(i.get("message_id"), str)] if last else []
+
     def _results(self):
         messages = self._messages()
         if not messages:
             return []
-        last = self.store.rows("SELECT raw FROM imports ORDER BY id DESC LIMIT 1")
-        return route(messages, parse_output(last[0]["raw"]) if last else [], self._owners())[0]
+        return route(messages, self._latest_output(), self._owners())[0]
 
     def replies(self, user, transaction_id):
         self.transaction(user, transaction_id)

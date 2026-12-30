@@ -1,13 +1,12 @@
 """Slack client: post a reminder, read its thread. Standard library only."""
 import html
 import json
-import os
 from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .data import ROOT
+from .data import env_value
 
 # Slack says these can happen after part of the work was done.
 MAYBE_DONE = {"fatal_error", "internal_error", "request_timeout", "service_unavailable"}
@@ -22,14 +21,10 @@ class SlackUnknown(Exception):
 
 
 def token_from_env():
-    if os.environ.get("SLACK_BOT_TOKEN"):
-        return os.environ["SLACK_BOT_TOKEN"]
-    path = ROOT / ".env"
-    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
-        key, _, value = line.partition("=")
-        if key.strip() == "SLACK_BOT_TOKEN" and value.strip():
-            return value.strip().strip("\"'")
-    raise SystemExit("SLACK_BOT_TOKEN is missing. See docs/slack-setup.md.")
+    token = env_value("SLACK_BOT_TOKEN")
+    if not token:
+        raise SystemExit("SLACK_BOT_TOKEN is missing. See docs/slack-setup.md.")
+    return token
 
 
 def channel_name(sales_id):
